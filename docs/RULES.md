@@ -3,6 +3,15 @@
 Jede Option hat einen Namen, einen Typ und einen Default. Das Preset **Offiziell** ist die Referenz. Alles Weitere sind Hausregeln.
 Mit **[klären]** markierte Punkte müssen mit Adrian abgestimmt werden, weil Varianten abweichen oder die Familienregel wichtig ist.
 
+## Tic-Tac-Toe (Testspiel fürs Gerüst)
+
+| Option | Typ | Offiziell | Hinweis |
+|---|---|---|---|
+| `firstPlayer` | `x`/`o`/`zufall` | `x` | wer anfängt, Zufall über den Seed |
+| `misere` | bool | false | "Verkehrt herum": wer drei in einer Reihe hat, verliert |
+
+Presets: **Offiziell**, **Verkehrt herum** (`misere: true`).
+
 ## Uno
 
 | Option | Typ | Offiziell | Hinweis |
