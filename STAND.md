@@ -1,6 +1,7 @@
 # Stand Reisespiel (13.12.2026, v0.01)
 
 ## Entschieden
+- Hosting: GitHub Pages per Actions (wie bei Schachcomputer und Filmster), veröffentlicht wird `dist/web/` bei jedem Push auf main: https://agarthen-hash.github.io/Reisespiele/
 - Plattformen: PC (Browser) und iPhone (Safari, "Zum Home-Bildschirm"), offline, PWA.
 - Immer mit Computergegner, auch solo spielbar (Lina soll alleine spielen können).
 - Regeln einstellbar, speicherbar als Regelprofile mit Presets ("Offiziell" als Referenz, eigene Hausregeln).
@@ -23,7 +24,6 @@
 - README.md, docs/RULES.md (mit Tic-Tac-Toe), STAND.md im Repo.
 
 ## Offen
-- [klären] Wo wird `dist/web/` gehostet, damit es aufs iPhone kommt? (Optionen: GitHub Pages, eigener Webspace, Netlify o. ä.) Ohne https-Adresse keine Installation als Web-App.
 - Regeln von 11er raus bei Adrians Familie erfragen (Kartenblatt, Ablauf, Wertung).
 - [klären]-Punkte in RULES.md bei Dame und Mensch ärgere dich nicht.
 - Familien-Uno-Regeln als eigene Presets erfassen.

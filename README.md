@@ -137,6 +137,8 @@ Der Build bricht mit Meldung ab, wenn etwas nicht passt.
 **Version erhöhen:** `VERSION` und `CHANGELOG` in `core/version.js` anpassen, dann bauen. Dateiname, `<title>`,
 Manifest und Service-Worker-Cache ziehen automatisch mit.
 
-**Offline auf dem iPhone:** Der Ordner `dist/web/` muss einmal über https erreichbar sein (Webserver), dann
-in Safari öffnen, Teilen, "Zum Home-Bildschirm". Danach läuft alles offline. Die Einzeldatei
+**Offline auf dem iPhone:** Jeder Push auf `main` baut die App und veröffentlicht `dist/web/` per GitHub Actions
+auf GitHub Pages (`.github/workflows/pages.yml`, einmalig Settings → Pages → Source "GitHub Actions"). Adresse:
+https://agarthen-hash.github.io/Reisespiele/ in Safari öffnen, Teilen, "Zum Home-Bildschirm". Danach läuft alles
+offline. Pull Requests laufen durch `node --test` und den Build (`.github/workflows/tests.yml`). Die Einzeldatei
 `dist/reisespiel_vX.YY.html` läuft per Doppelklick am PC, kann aber nicht als Web-App installiert werden.
