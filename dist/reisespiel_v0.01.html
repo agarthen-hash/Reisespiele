@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="chrome">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reisespiel v0.01</title>
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reisespiel">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+/* ═══ Design-Tokens: adrian-design tokens.css v2 (chrome, dunkel) ═══ */
+:root,
+:root[data-theme="chrome"] {
+  /* Theme 2 · Chrome Black + Digital Lilac (STANDARD) */
+  --bg:        #0D0D0D;
+  --surface:   #161616;
+  --surface-2: #1F1F1F;
+  --line:      #2E2E2E;
+  --text:      #F2F2F2;
+  --text-2:    #A3A3A3;
+  --accent:    #D9B8FF;
+  --accent-ink:#1A0B2E;   /* Schrift AUF Akzentfläche */
+  --brand:     #D9B8FF;
+  --brand-ink: #1A0B2E;   /* Schrift AUF --brand-Fläche */
+}
+:root {
+  /* ── Statusfarben: in JEDEM Theme gleich, nie als Akzent verwenden ── */
+  --st-rot:     #F04438;
+  --st-orange:  #F79009;
+  --st-gruen:   #32D583;
+  --st-violett: #9E77ED;
+  --st-rot-bg:     color-mix(in srgb, var(--st-rot) 16%, var(--surface));
+  --st-orange-bg:  color-mix(in srgb, var(--st-orange) 16%, var(--surface));
+  --st-gruen-bg:   color-mix(in srgb, var(--st-gruen) 16%, var(--surface));
+  --st-violett-bg: color-mix(in srgb, var(--st-violett) 16%, var(--surface));
+
+  /* ── Akzent-Stufen (aus --accent abgeleitet) ── */
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+  --accent-press: color-mix(in srgb, var(--accent) 80%, #000);
+  --accent-soft:  color-mix(in srgb, var(--accent) 14%, transparent);
+  --focus:        color-mix(in srgb, var(--accent) 70%, transparent);
+
+  /* ── Schrift ── */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+          "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 17px;
+  --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: 34px;
+  --fw-reg: 400; --fw-med: 500; --fw-semi: 600; --fw-bold: 700;
+  --lh-tight: 1.2; --lh-base: 1.45;
+
+  /* ── Abstände (4er-Raster) ── */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+
+  /* ── Radien (3 Stufen + Pille) ── */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-pill: 999px;
+
+  /* ── Schatten (sparsam; im Dunkel trägt vor allem die Flächenstufe) ── */
+  --sh-1: 0 1px 2px rgba(0,0,0,.4);
+  --sh-2: 0 6px 20px rgba(0,0,0,.45);
+  --sh-3: 0 18px 48px rgba(0,0,0,.55);
+
+  /* ── Bewegung ── */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --t-fast: 150ms; --t-base: 250ms; --t-slow: 350ms;
+
+  /* ── Dichte: Standard = luftig, Arbeitstabellen = kompakt ── */
+  --row-h: 44px;  --cell-px: 14px;  --fs-table: var(--fs-md);
+
+  /* ── Vorschaufarben der Themes (nur für die Punkte im Einstellungsbereich) ──
+     Einzige erlaubte Hex-Werte außerhalb der Themes: die Punkte müssen die Akzente
+     ALLER Themes gleichzeitig zeigen, nicht nur den des aktiven. ── */
+  --dot-chrome: #D9B8FF; --dot-iris: #B7F7D4; --dot-olive: #F3FF74;
+  --dot-red: #FF2E3A;    --dot-charcoal: #FF9030;
+}
+
+:root {
+  /* ── Spielerfarben (Datenfarben, fest, nie Akzent) ── */
+  --p0: #6EC1FF;   /* Spieler 1, z. B. Kreuz */
+  --p1: #FF8FB1;   /* Spieler 2, z. B. Kreis */
+
+  /* ── iPhone: Touch-Ziele und Safe-Area ── */
+  --touch: 44px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* ── Grundlagen ── */
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: var(--fw-reg) var(--fs-md)/var(--lh-base) var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;           /* kein Doppeltipp-Zoom */
+  min-height: 100vh; min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+h1, h2, h3, p { margin: 0; }
+
+svg.ic { width: 1.2em; height: 1.2em; vertical-align: -0.22em; flex: none; fill: none;
+  stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Kopfzeile ── */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: var(--sp-2);
+  min-height: calc(56px + var(--safe-t));
+  padding: var(--safe-t) calc(var(--sp-3) + var(--safe-r)) 0 calc(var(--sp-3) + var(--safe-l));
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 { flex: 1; min-width: 0; font-size: var(--fs-lg); font-weight: var(--fw-semi);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .actions { display: flex; gap: var(--sp-1); }
+
+main.screen {
+  max-width: 720px; margin: 0 auto;
+  padding: var(--sp-4) calc(var(--sp-4) + var(--safe-r)) calc(var(--sp-6) + var(--safe-b)) calc(var(--sp-4) + var(--safe-l));
+}
+
+/* ── Buttons (iPhone zuerst: 44 px) ── */
+button { font: inherit; cursor: pointer; color: inherit; }
+button:where(:not(.icon-btn, .link-btn, .cell, .seg-btn, .row-btn, .game-card, .toggle)) {
+  min-height: var(--touch); padding: 0 var(--sp-4);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+@media (hover: hover) {
+  button:where(:not(.icon-btn, .link-btn, .cell, .seg-btn, .row-btn, .game-card, .toggle)):hover { border-color: var(--text-2); }
+}
+button:where(:not(.icon-btn, .link-btn, .cell, .seg-btn, .row-btn, .game-card, .toggle)):active { transform: scale(.98); }
+button.primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+button.primary:active { background: var(--accent-press); border-color: var(--accent-press); }
+@media (hover: hover) { button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); } }
+button.danger { color: var(--st-rot); background: var(--st-rot-bg); border-color: color-mix(in srgb, var(--st-rot) 40%, transparent); }
+button:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+button.wide { width: 100%; }
+
+.icon-btn {
+  width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: var(--r-pill);
+  display: inline-grid; place-items: center; background: none; color: var(--text); font-size: var(--fs-lg);
+}
+.icon-btn:active { background: var(--surface-2); }
+@media (hover: hover) { .icon-btn:hover { background: var(--surface-2); } }
+
+.link-btn {
+  min-height: var(--touch); padding: 0 var(--sp-2); border: 0; background: none; color: var(--text-2);
+  font-size: var(--fs-sm); text-decoration: underline; text-decoration-color: var(--text-2); text-underline-offset: 3px;
+}
+
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.btn-row > button { flex: 1 1 auto; }
+
+/* ── Abschnitte ── */
+.section { margin-top: var(--sp-5); }
+.section:first-child { margin-top: 0; }
+.section-title { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--text-2);
+  text-transform: uppercase; letter-spacing: .04em; margin-bottom: var(--sp-2); }
+.meta { font-size: var(--fs-sm); color: var(--text-2); }
+
+/* ── Spielkarten im Menü ── */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+.game-card {
+  min-height: 96px; padding: var(--sp-4); text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-2);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.game-card:active { transform: scale(.98); }
+@media (hover: hover) { .game-card:not(:disabled):hover { border-color: var(--text-2); } }
+.game-card .t { font-size: var(--fs-lg); font-weight: var(--fw-semi); }
+.game-card .s { font-size: var(--fs-sm); color: var(--text-2); }
+.game-card:disabled { opacity: .5; cursor: default; }
+.game-card.resume { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ── Segmented Control ── */
+.seg { display: flex; padding: 2px; gap: 2px; background: var(--surface-2); border-radius: var(--r-sm); }
+.seg-btn {
+  flex: 1 1 0; min-height: calc(var(--touch) - 4px); padding: 0 var(--sp-2); border: 0; border-radius: calc(var(--r-sm) - 2px);
+  background: none; color: var(--text-2); font-size: var(--fs-md); font-weight: var(--fw-med);
+}
+.seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--sh-1); }
+.seg-btn:disabled { cursor: default; }
+
+/* ── Listen (Profile, Einstellungen) ── */
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.row-btn, .row {
+  width: 100%; min-height: var(--touch); padding: var(--sp-2) var(--sp-4);
+  display: flex; align-items: center; gap: var(--sp-3); text-align: left;
+  background: none; border: 0; border-top: 1px solid var(--line); color: var(--text); font-size: var(--fs-md);
+}
+.list > :first-child { border-top: 0; }
+.row-btn:active { background: var(--surface-2); }
+.row .grow, .row-btn .grow { flex: 1; min-width: 0; }
+.row .hint, .row-btn .hint { display: block; font-size: var(--fs-sm); color: var(--text-2); }
+.radio { width: 22px; height: 22px; border-radius: var(--r-pill); border: 2px solid var(--text-2); flex: none; display: grid; place-items: center; }
+.row-btn[aria-checked="true"] .radio { border-color: var(--accent); }
+.row-btn[aria-checked="true"] .radio::after { content: ""; width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--accent); }
+.chip { font-size: var(--fs-xs); padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid var(--line); color: var(--text-2); white-space: nowrap; }
+
+/* ── Formular ── */
+.field-input {
+  width: 100%; min-height: var(--touch); padding: 0 var(--sp-3);
+  background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm);
+  font: inherit; font-size: 16px;      /* 16 px: iOS zoomt sonst beim Antippen */
+}
+.field-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+textarea.field-input { min-height: 140px; padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono); font-size: 13px; }
+.row .seg { min-width: 180px; }
+.row.stack { flex-direction: column; align-items: stretch; gap: var(--sp-2); padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+
+/* Toggle (44 px Ziel, 51×31 sichtbar wie iOS) */
+.toggle { position: relative; width: 51px; height: 31px; flex: none; border-radius: var(--r-pill);
+  background: var(--surface-2); border: 1px solid var(--line); padding: 0; transition: background var(--t-fast) var(--ease); }
+.toggle::before { content: ""; position: absolute; inset: -7px -2px; }  /* größeres Touch-Ziel */
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: var(--r-pill);
+  background: var(--text); transition: transform var(--t-fast) var(--ease); }
+.toggle[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.toggle[aria-checked="true"]::after { transform: translateX(20px); background: var(--accent-ink); }
+.toggle:disabled { opacity: .5; }
+
+/* Stepper für Zahlen */
+.stepper { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
+.stepper output { min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--fw-semi); }
+
+/* ── Meldungen ── */
+.note { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm); font-size: var(--fs-sm); border: 1px solid; }
+.note.warn { background: var(--st-orange-bg); border-color: var(--st-orange); color: var(--st-orange); }
+.note.ok { background: var(--st-gruen-bg); border-color: var(--st-gruen); color: var(--st-gruen); }
+.note.err { background: var(--st-rot-bg); border-color: var(--st-rot); color: var(--st-rot); }
+.note.info { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+
+/* ── Modal (als Sheet von unten auf dem iPhone) ── */
+.overlay {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: fade var(--t-base) var(--ease);
+}
+.sheet {
+  width: 100%; max-width: 560px; max-height: calc(100dvh - var(--safe-t) - 24px);
+  display: flex; flex-direction: column;
+  background: var(--surface); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--sh-3);
+  animation: up var(--t-base) var(--ease);
+}
+@media (min-width: 640px) { .overlay { align-items: center; } .sheet { border-radius: var(--r-lg); } }
+.sheet-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-3) var(--sp-2) var(--sp-5); }
+.sheet-head h2 { flex: 1; min-width: 0; font-size: var(--fs-lg); font-weight: var(--fw-semi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: var(--sp-2) var(--sp-5) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); }
+.sheet-foot { padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + var(--safe-b)); border-top: 1px solid var(--line); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes up { from { transform: translateY(24px); opacity: 0; } }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--sp-5) + var(--safe-b)); transform: translateX(-50%); z-index: 200;
+  max-width: calc(100vw - 32px); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--text-2); box-shadow: var(--sh-2);
+  font-size: var(--fs-sm); animation: up var(--t-base) var(--ease);
+}
+.toast.ok { border-left-color: var(--st-gruen); }
+.toast.error { border-left-color: var(--st-rot); }
+
+/* ── Spielbildschirm ── */
+.game-status { text-align: center; font-size: var(--fs-xl); font-weight: var(--fw-semi); min-height: 1.6em; margin: var(--sp-2) 0 var(--sp-4); }
+.game-status .p0 { color: var(--p0); } .game-status .p1 { color: var(--p1); }
+.game-foot { margin-top: var(--sp-5); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); text-align: center; }
+.thinking::after { content: ""; display: inline-block; width: 1em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* Tic-Tac-Toe-Brett */
+.ttt {
+  --size: min(88vw, 56vh, 420px);
+  width: var(--size); height: var(--size); margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px;
+  user-select: none; -webkit-user-select: none;
+}
+.cell {
+  border: 0; border-radius: var(--r-md); background: var(--surface); padding: 12%;
+  display: grid; place-items: center; transition: background var(--t-fast) var(--ease);
+}
+.cell:not(:disabled):active { background: var(--surface-2); }
+@media (hover: hover) { .cell:not(:disabled):hover { background: var(--surface-2); } }
+.cell:disabled { cursor: default; opacity: 1; }
+.cell svg { width: 100%; height: 100%; fill: none; stroke-width: 10; stroke-linecap: round; }
+.cell .x { stroke: var(--p0); } .cell .o { stroke: var(--p1); }
+.cell.win { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.cell .mark { animation: pop var(--t-base) var(--ease); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Reisespiel braucht JavaScript.</noscript>
+<script>
+(() => {
+'use strict';
+// ═══ core/version.js ═══
+const __m_core_version = (() => {
+// ── Version und Changelog ─────────────────────────────────────────
+// Einzige Quelle für die Versionsnummer. tools/build.js liest VERSION von hier
+// und schreibt sie in Dateinamen, <title>, Manifest und Service-Worker-Cache.
+
+const VERSION = '0.01';
+
+const CHANGELOG = [
+  {
+    version: '0.01',
+    datum: '13.12.2026',
+    punkte: [
+      'Gerüst: Hauptmenü, Spielauswahl, Regelprofile mit eigenem Regeldialog',
+      'Regelprofile duplizieren, umbenennen, löschen, als Datei exportieren und importieren',
+      'Testspiel Tic-Tac-Toe mit Computergegner in drei Stufen',
+      'Offline-fähig als Web-App (Manifest und Service Worker)',
+    ],
+  },
+];
+
+return Object.freeze({ VERSION, CHANGELOG });
+})();
+
+// ═══ core/storage.js ═══
+const __m_core_storage = (() => {
+// ── Speicher ──────────────────────────────────────────────────────
+// Dünner Wrapper um localStorage. Alles in try/catch, weil Safari (privates
+// Surfen, volle Quote, Richtlinien) jederzeit werfen kann. Fällt localStorage
+// aus, läuft die App mit einem Speicher im Arbeitsspeicher weiter und meldet
+// das über lastError / persistent.
+
+const PREFIX = 'reisespiel.';
+
+function memoryBackend() {
+  const m = new Map();
+  return {
+    getItem: k => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: k => { m.delete(k); },
+  };
+}
+
+function probe(backend) {
+  try {
+    const k = PREFIX + '__probe';
+    backend.setItem(k, '1');
+    const ok = backend.getItem(k) === '1';
+    backend.removeItem(k);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Speicher anlegen. Ohne Argument wird localStorage genommen (falls nutzbar),
+ * in Tests kann ein eigenes Backend mit getItem/setItem/removeItem übergeben werden.
+ */
+function createStorage(backend) {
+  let be = backend;
+  if (!be) {
+    try { be = globalThis.localStorage; } catch (e) { be = null; }
+  }
+  const persistent = !!be && probe(be);
+  if (!persistent) be = memoryBackend();
+
+  const api = {
+    persistent,
+    lastError: null,
+
+    /** Wert lesen (JSON). Bei fehlendem oder kaputtem Eintrag: fallback. */
+    load(key, fallback = null) {
+      try {
+        const raw = be.getItem(PREFIX + key);
+        if (raw == null) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        api.lastError = e;
+        return fallback;
+      }
+    },
+
+    /** Wert schreiben und zurücklesen. Liefert true, wenn er wirklich drin ist. */
+    save(key, value) {
+      try {
+        const raw = JSON.stringify(value);
+        be.setItem(PREFIX + key, raw);
+        const ok = be.getItem(PREFIX + key) === raw;
+        if (!ok) throw new Error('Gespeicherter Wert stimmt nicht');
+        api.lastError = null;
+        return true;
+      } catch (e) {
+        api.lastError = e;
+        return false;
+      }
+    },
+
+    remove(key) {
+      try { be.removeItem(PREFIX + key); return true; } catch (e) { api.lastError = e; return false; }
+    },
+  };
+  return api;
+}
+
+return Object.freeze({ createStorage });
+})();
+
+// ═══ core/profiles.js ═══
+const __m_core_profiles = (() => {
+// ── Regelprofile ──────────────────────────────────────────────────
+// Ein Profil ist { id, game, name, rules }. Presets liefert jedes Spiel in
+// seiner rules.js selbst mit (mindestens "Offiziell"), sie sind schreibgeschützt.
+// Eigene Profile entstehen durch Duplizieren, liegen im Speicher und lassen sich
+// als JSON exportieren und importieren (Tausch zwischen PC und iPhone).
+//
+// Schema-Format (in games/<spiel>/rules.js):
+//   { key, label, type: 'bool' | 'int' | 'choice', default, hint?,
+//     min?, max?            (int)
+//     options?: [{ value, label }]   (choice)
+//     showIf?: { key, equals } | { key, in: [...] } }   (nur sichtbar, wenn ...)
+
+const EXPORT_FORMAT = 'reisespiel-profile';
+const EXPORT_VERSION = 1;
+const STORE_KEY = 'profile.v1';
+
+// ── Schema-Helfer (rein, ohne Speicher) ─────────────────────────────
+
+function fieldValid(field, v) {
+  switch (field.type) {
+    case 'bool': return typeof v === 'boolean';
+    case 'int':
+      return Number.isInteger(v)
+        && (field.min == null || v >= field.min)
+        && (field.max == null || v <= field.max);
+    case 'choice': return field.options.some(o => o.value === v);
+    default: return false;
+  }
+}
+
+/** Defaults aus dem Schema. */
+function defaultRules(schema) {
+  const r = {};
+  for (const f of schema) r[f.key] = f.default;
+  return r;
+}
+
+/**
+ * Regeln gegen das Schema glätten: fehlende oder ungültige Werte bekommen den
+ * Default, Zahlen werden in den Bereich geklemmt, unbekannte Schlüssel fliegen raus.
+ * Damit laufen auch alte Profile weiter, wenn ein Spiel neue Optionen bekommt.
+ */
+function normalizeRules(schema, rules) {
+  const src = rules && typeof rules === 'object' ? rules : {};
+  const out = {};
+  for (const f of schema) {
+    let v = src[f.key];
+    if (f.type === 'int' && typeof v === 'number' && Number.isFinite(v)) {
+      v = Math.round(v);
+      if (f.min != null) v = Math.max(f.min, v);
+      if (f.max != null) v = Math.min(f.max, v);
+    }
+    out[f.key] = fieldValid(f, v) ? v : f.default;
+  }
+  return out;
+}
+
+/** Liste der Abweichungen (für Import-Meldungen). Leer = alles sauber. */
+function validateRules(schema, rules) {
+  const errs = [];
+  const src = rules && typeof rules === 'object' ? rules : {};
+  for (const f of schema) {
+    if (!(f.key in src)) errs.push(`${f.key}: fehlt, Standard wird genommen`);
+    else if (!fieldValid(f, src[f.key])) errs.push(`${f.key}: ungültiger Wert ${JSON.stringify(src[f.key])}`);
+  }
+  for (const k of Object.keys(src)) {
+    if (!schema.some(f => f.key === k)) errs.push(`${k}: unbekannte Option, wird ignoriert`);
+  }
+  return errs;
+}
+
+/** Ist ein Feld bei diesen Regeln sichtbar (showIf)? */
+function isFieldVisible(field, rules) {
+  const c = field.showIf;
+  if (!c) return true;
+  const v = rules[c.key];
+  if ('equals' in c) return v === c.equals;
+  if (Array.isArray(c.in)) return c.in.includes(v);
+  return true;
+}
+
+/** Prüft ein Schema beim Start auf Tippfehler. Wirft bei Fehlern. */
+function checkSchema(gameId, schema, presets) {
+  const keys = new Set();
+  for (const f of schema) {
+    if (!f.key || keys.has(f.key)) throw new Error(`${gameId}: Schlüssel fehlt oder doppelt: ${f.key}`);
+    keys.add(f.key);
+    if (!['bool', 'int', 'choice'].includes(f.type)) throw new Error(`${gameId}.${f.key}: unbekannter Typ ${f.type}`);
+    if (f.type === 'choice' && !(Array.isArray(f.options) && f.options.length >= 2)) throw new Error(`${gameId}.${f.key}: choice braucht options`);
+    if (!fieldValid(f, f.default)) throw new Error(`${gameId}.${f.key}: Default passt nicht zum Typ`);
+  }
+  for (const f of schema) {
+    if (f.showIf && !keys.has(f.showIf.key)) throw new Error(`${gameId}.${f.key}: showIf zeigt auf unbekannten Schlüssel`);
+  }
+  if (!presets || !presets.length) throw new Error(`${gameId}: mindestens ein Preset nötig`);
+  for (const p of presets) {
+    const errs = validateRules(schema, { ...defaultRules(schema), ...p.rules });
+    if (errs.length) throw new Error(`${gameId}: Preset ${p.name}: ${errs.join('; ')}`);
+  }
+}
+
+// ── Profil-Speicher ───────────────────────────────────────────────
+
+/**
+ * games: { [gameId]: { title, rules: { schema, presets } } }
+ * storage: Objekt aus createStorage()
+ */
+function createProfiles({ storage, games }) {
+  let counter = 0;
+  const data = load();
+
+  function load() {
+    const d = storage.load(STORE_KEY, null);
+    const out = { custom: [], active: {} };
+    if (d && Array.isArray(d.custom)) {
+      for (const p of d.custom) {
+        const g = games[p && p.game];
+        if (!g || typeof p.id !== 'string' || typeof p.name !== 'string') continue;
+        out.custom.push({ id: p.id, game: p.game, name: p.name, rules: normalizeRules(g.rules.schema, p.rules) });
+      }
+    }
+    if (d && d.active && typeof d.active === 'object') out.active = { ...d.active };
+    return out;
+  }
+
+  function persist() { return storage.save(STORE_KEY, data); }
+
+  function schemaOf(game) {
+    const g = games[game];
+    if (!g) throw new Error(`Unbekanntes Spiel: ${game}`);
+    return g.rules.schema;
+  }
+
+  function presetsOf(game) {
+    const g = games[game];
+    return g.rules.presets.map(p => ({
+      id: `${game}:preset:${p.id}`,
+      game,
+      name: p.name,
+      preset: true,
+      rules: normalizeRules(g.rules.schema, { ...defaultRules(g.rules.schema), ...p.rules }),
+    }));
+  }
+
+  function list(game) {
+    return [...presetsOf(game), ...data.custom.filter(p => p.game === game).map(p => ({ ...p, preset: false }))];
+  }
+
+  function get(id) {
+    const game = String(id).split(':')[0];
+    if (!games[game]) return null;
+    return list(game).find(p => p.id === id) || null;
+  }
+
+  function nameTaken(game, name, exceptId) {
+    const n = name.trim().toLowerCase();
+    return list(game).some(p => p.id !== exceptId && p.name.trim().toLowerCase() === n);
+  }
+
+  function uniqueName(game, base, exceptId) {
+    const b = (base || 'Eigene Regeln').trim() || 'Eigene Regeln';
+    if (!nameTaken(game, b, exceptId)) return b;
+    for (let i = 2; ; i++) {
+      const n = `${b} (${i})`;
+      if (!nameTaken(game, n, exceptId)) return n;
+    }
+  }
+
+  function newId(game) {
+    counter++;
+    return `${game}:${Date.now().toString(36)}${counter.toString(36)}`;
+  }
+
+  function addCustom(game, name, rules) {
+    const p = { id: newId(game), game, name: uniqueName(game, name), rules: normalizeRules(schemaOf(game), rules) };
+    data.custom.push(p);
+    return p;
+  }
+
+  return {
+    /** true, wenn der letzte Schreibvorgang geklappt hat. */
+    get saveOk() { return !storage.lastError; },
+    persistent: storage.persistent,
+    list,
+    get,
+    uniqueName,
+
+    active(game) {
+      const id = data.active[game];
+      return (id && get(id)) || list(game)[0];
+    },
+
+    setActive(game, id) {
+      if (!get(id)) throw new Error(`Profil nicht gefunden: ${id}`);
+      data.active[game] = id;
+      return persist();
+    },
+
+    /** Kopie als eigenes Profil anlegen. Liefert das neue Profil. */
+    duplicate(id, name) {
+      const src = get(id);
+      if (!src) throw new Error(`Profil nicht gefunden: ${id}`);
+      const p = addCustom(src.game, name || `${src.name} (Kopie)`, src.rules);
+      persist();
+      return { ...p, preset: false };
+    },
+
+    /** Eigenes Profil ändern (Name und/oder Regeln). Presets sind gesperrt. */
+    update(id, changes) {
+      const p = data.custom.find(x => x.id === id);
+      if (!p) throw new Error('Presets können nicht geändert werden, bitte erst duplizieren');
+      if (changes.name != null) {
+        const n = String(changes.name).trim();
+        if (!n) throw new Error('Name darf nicht leer sein');
+        if (nameTaken(p.game, n, p.id)) throw new Error(`Name "${n}" gibt es schon`);
+        p.name = n;
+      }
+      if (changes.rules) p.rules = normalizeRules(schemaOf(p.game), changes.rules);
+      persist();
+      return { ...p, preset: false };
+    },
+
+    remove(id) {
+      const i = data.custom.findIndex(x => x.id === id);
+      if (i < 0) throw new Error('Presets können nicht gelöscht werden');
+      const [p] = data.custom.splice(i, 1);
+      if (data.active[p.game] === id) delete data.active[p.game];
+      return persist();
+    },
+
+    /** Eigene Profile als JSON-Text. Ohne game: alle Spiele. */
+    exportJSON(game) {
+      const profiles = data.custom
+        .filter(p => !game || p.game === game)
+        .map(p => ({ game: p.game, name: p.name, rules: p.rules }));
+      return JSON.stringify({ format: EXPORT_FORMAT, version: EXPORT_VERSION, profiles }, null, 2);
+    },
+
+    /**
+     * JSON-Text einlesen. Doppelte Namen bekommen " (2)" usw., identische
+     * Profile (gleicher Name, gleiche Regeln) werden übersprungen.
+     * Liefert { added: [name], skipped: [{ name, reason }], warnings: [text] }.
+     */
+    importJSON(text) {
+      let d;
+      try { d = JSON.parse(text); } catch (e) { throw new Error('Keine gültige JSON-Datei'); }
+      if (!d || d.format !== EXPORT_FORMAT || !Array.isArray(d.profiles)) {
+        throw new Error('Das ist keine Regelprofil-Datei vom Reisespiel');
+      }
+      if (d.version > EXPORT_VERSION) throw new Error('Datei stammt von einer neueren Version, bitte App aktualisieren');
+      const res = { added: [], skipped: [], warnings: [] };
+      for (const raw of d.profiles) {
+        const name = raw && typeof raw.name === 'string' ? raw.name.trim() : '';
+        const game = raw && raw.game;
+        if (!games[game]) { res.skipped.push({ name: name || '?', reason: `unbekanntes Spiel "${game}"` }); continue; }
+        if (!name) { res.skipped.push({ name: '?', reason: 'Name fehlt' }); continue; }
+        const schema = schemaOf(game);
+        const rules = normalizeRules(schema, raw.rules);
+        const same = list(game).find(p => p.name.trim().toLowerCase() === name.toLowerCase());
+        if (same && JSON.stringify(same.rules) === JSON.stringify(rules)) {
+          res.skipped.push({ name, reason: 'schon vorhanden' });
+          continue;
+        }
+        for (const w of validateRules(schema, raw.rules)) res.warnings.push(`${name}: ${w}`);
+        const p = addCustom(game, name, rules);
+        res.added.push(p.name);
+      }
+      persist();
+      return res;
+    },
+  };
+}
+
+/** Kurzfassung für die Anzeige, z. B. "Wer fängt an: Kreuz · Verkehrt herum: aus". */
+function rulesSummary(schema, rules) {
+  return schema
+    .filter(f => isFieldVisible(f, rules))
+    .map(f => `${f.label}: ${valueLabel(f, rules[f.key])}`);
+}
+
+function valueLabel(field, v) {
+  if (field.type === 'bool') return v ? 'an' : 'aus';
+  if (field.type === 'choice') {
+    const o = field.options.find(x => x.value === v);
+    return o ? o.label : String(v);
+  }
+  return String(v);
+}
+
+return Object.freeze({ EXPORT_FORMAT, EXPORT_VERSION, defaultRules, normalizeRules, validateRules, isFieldVisible, checkSchema, createProfiles, rulesSummary, valueLabel });
+})();
+
+// ═══ core/rng.js ═══
+const __m_core_rng = (() => {
+// ── Zufall mit Seed ───────────────────────────────────────────────
+// Alle Spiele holen ihren Zufall nur von hier. Gleicher Seed = gleicher Ablauf,
+// damit Tests und Replays reproduzierbar sind.
+//
+// Zwei Arten der Nutzung:
+//  1. Rein funktional (für Engines, Zustand bleibt im Spielzustand):
+//       const [wert, naechsterZustand] = rngNext(zustand)
+//  2. Bequem mit Objekt (für KI und Tests):
+//       const rng = makeRng(seed); rng.int(6)
+//
+// Algorithmus: mulberry32 (32 Bit, schnell, gut genug für Spiele).
+
+/** Seed aus Zahl oder Text in eine 32-Bit-Zahl wandeln. */
+function seedFrom(input) {
+  if (typeof input === 'number' && Number.isFinite(input)) return input >>> 0;
+  const s = String(input ?? '');
+  let h = 2166136261 >>> 0; // FNV-1a
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/** Nächste Zufallszahl in [0, 1) plus neuer Zustand. Mutiert nichts. */
+function rngNext(state) {
+  const s = (state + 0x6d2b79f5) >>> 0;
+  let t = s;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  const value = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  return [value, s];
+}
+
+/** Ganze Zahl in [0, n) plus neuer Zustand. */
+function rngInt(state, n) {
+  if (!(n > 0)) throw new Error('rngInt: n muss > 0 sein');
+  const [v, s] = rngNext(state);
+  return [Math.floor(v * n), s];
+}
+
+/** Gemischte Kopie (Fisher-Yates) plus neuer Zustand. Original bleibt unverändert. */
+function rngShuffle(state, arr) {
+  const out = arr.slice();
+  let s = state;
+  for (let i = out.length - 1; i > 0; i--) {
+    let j;
+    [j, s] = rngInt(s, i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return [out, s];
+}
+
+/** Bequemes Objekt mit eigenem, internem Zustand. */
+function makeRng(seed) {
+  let state = seedFrom(seed);
+  return {
+    next() { const [v, s] = rngNext(state); state = s; return v; },
+    int(n) { const [v, s] = rngInt(state, n); state = s; return v; },
+    pick(arr) { return arr[this.int(arr.length)]; },
+    shuffle(arr) { const [v, s] = rngShuffle(state, arr); state = s; return v; },
+    get state() { return state; },
+  };
+}
+
+/**
+ * Frischer Seed für ein neues Spiel. Einzige Stelle, die echten Zufall holt.
+ * Nur die App ruft das auf, nie eine Engine.
+ */
+function newSeed() {
+  try {
+    const a = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(a);
+    return a[0] >>> 0;
+  } catch (e) {
+    return (Math.random() * 4294967296) >>> 0;
+  }
+}
+
+return Object.freeze({ seedFrom, rngNext, rngInt, rngShuffle, makeRng, newSeed });
+})();
+
+// ═══ core/match.js ═══
+const __m_core_match = (() => {
+// ── Partie-Verwaltung ─────────────────────────────────────────────
+// Rein funktional und für alle Spiele gleich: hält die Zugfolge, erlaubt
+// Rückgängig und lässt sich als kleines JSON speichern (Weiterspielen nach
+// dem Schließen der App). Gespeichert werden nur Startwerte und Züge,
+// der Zustand wird beim Laden nachgespielt.
+//
+// game = { id, engine: { createGame, applyMove, status, ... } }
+
+function startMatch(game, rules, players, seed, extra = {}) {
+  const s0 = game.engine.createGame(rules, players, seed);
+  return { gameId: game.id, rules, players, seed, moves: [], states: [s0], ...extra };
+}
+
+function currentState(m) {
+  return m.states[m.states.length - 1];
+}
+
+/** Index des Spielers am Zug oder null, wenn die Partie vorbei ist. */
+function currentPlayer(game, m) {
+  const st = game.engine.status(currentState(m));
+  return st.over ? null : st.turn;
+}
+
+function playMove(game, m, move) {
+  const next = game.engine.applyMove(currentState(m), move);
+  return { ...m, moves: [...m.moves, move], states: [...m.states, next] };
+}
+
+/**
+ * Zurück bis vor den letzten Zug eines Menschen (Züge des Computers dazwischen
+ * werden mit zurückgenommen). Liefert null, wenn es nichts zurückzunehmen gibt.
+ */
+function undoMove(game, m) {
+  const isHuman = st => {
+    const s = game.engine.status(st);
+    return !s.over && m.players[s.turn] && m.players[s.turn].type === 'human';
+  };
+  for (let n = m.states.length - 2; n >= 0; n--) {
+    if (isHuman(m.states[n])) {
+      return { ...m, moves: m.moves.slice(0, n), states: m.states.slice(0, n + 1) };
+    }
+  }
+  return null;
+}
+
+function canUndo(game, m) {
+  return undoMove(game, m) !== null;
+}
+
+/** Speicherbares Objekt (ohne Zustände). */
+function toSaved(m) {
+  const { states, ...rest } = m;
+  return rest;
+}
+
+/** Aus gespeicherter Form nachspielen. Liefert null, wenn das nicht mehr klappt. */
+function restoreMatch(game, saved) {
+  try {
+    if (!saved || saved.gameId !== game.id || !Array.isArray(saved.moves)) return null;
+    const { moves, ...rest } = saved;
+    let m = startMatch(game, saved.rules, saved.players, saved.seed, {});
+    m = { ...rest, moves: [], states: m.states };
+    for (const mv of moves) m = playMove(game, m, mv);
+    return m;
+  } catch (e) {
+    return null;
+  }
+}
+
+return Object.freeze({ startMatch, currentState, currentPlayer, playMove, undoMove, canUndo, toSaved, restoreMatch });
+})();
+
+// ═══ core/ui-kit.js ═══
+const __m_core_ui_kit = (() => {
+// ── Gemeinsame UI-Bausteine ───────────────────────────────────────
+// Kleine DOM-Helfer, Icons, Sheet (Modal), Toast, Segmented Control und der
+// Regeldialog, der sich aus dem rules.js-Schema eines Spiels selbst baut.
+// Kein Framework: h() baut Elemente, Render-Funktionen bauen ganze Bereiche neu.
+
+const { isFieldVisible, valueLabel } = __m_core_profiles;
+
+// ── DOM-Helfer ───────────────────────────────────────────────────
+
+/** h('button.primary', { onclick }, 'Text', kind...) */
+function h(tag, attrs, ...children) {
+  const [name, ...classes] = tag.split('.');
+  const el = document.createElement(name || 'div');
+  if (classes.length) el.className = classes.join(' ');
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className += (el.className ? ' ' : '') + v;
+      else if (k === 'html') el.innerHTML = v;      // nur für feste, eigene Inhalte (Icons)
+      else if (k in el && typeof v !== 'string') el[k] = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  for (const c of children.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+// ── Icons (eigene Pfade, 24er Raster) ─────────────────────────────
+
+const ICONS = {
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  restart: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+  rules: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+};
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'ic');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = ICONS[name] || '';
+  return svg;
+}
+
+function iconButton(name, label, onclick) {
+  return h('button.icon-btn', { type: 'button', 'aria-label': label, title: label, onclick }, icon(name));
+}
+
+// ── Toast ────────────────────────────────────────────────────────
+
+let toastTimer = null;
+function toast(text, kind = 'info') {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  clearTimeout(toastTimer);
+  const t = h('div.toast', { class: kind, role: 'status' }, text);
+  document.body.append(t);
+  toastTimer = setTimeout(() => t.remove(), 2800);
+}
+
+// ── Sheet (Modal von unten) ──────────────────────────────────────
+
+/**
+ * Öffnet ein Sheet. render(api) liefert den Inhalt neu, api.rerender() baut ihn
+ * neu auf, api.close() schließt. Escape und Tippen daneben schließen ebenfalls.
+ */
+function openSheet({ title, render, foot, onClose }) {
+  const head = h('div.sheet-head');
+  const body = h('div.sheet-body');
+  const footEl = h('div.sheet-foot');
+  const sheet = h('div.sheet', { role: 'dialog', 'aria-modal': 'true' }, head, body, footEl);
+  const overlay = h('div.overlay', null, sheet);
+  let closed = false;
+
+  const api = {
+    close() {
+      if (closed) return;
+      closed = true;
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+      if (onClose) onClose();
+    },
+    rerender() {
+      const t = typeof title === 'function' ? title() : title;
+      head.replaceChildren(h('h2', null, t), iconButton('close', 'Schließen', api.close));
+      const scroll = body.scrollTop;
+      body.replaceChildren(...[].concat(render(api)).filter(Boolean));
+      body.scrollTop = scroll;
+      const f = foot ? foot(api) : null;
+      footEl.replaceChildren(...[].concat(f || []).filter(Boolean));
+      footEl.hidden = !f;
+    },
+    body,
+  };
+  function onKey(e) { if (e.key === 'Escape') api.close(); }
+  overlay.addEventListener('click', e => { if (e.target === overlay) api.close(); });
+  document.addEventListener('keydown', onKey);
+  api.rerender();
+  document.body.append(overlay);
+  return api;
+}
+
+// ── Eingabe-Bausteine ────────────────────────────────────────────
+
+/** Segmented Control. options: [{ value, label }] */
+function segmented(options, value, onChange, { disabled = false, label } = {}) {
+  return h('div.seg', { role: 'group', 'aria-label': label },
+    options.map(o => h('button.seg-btn', {
+      type: 'button',
+      'aria-pressed': String(o.value === value),
+      'data-value': String(o.value),
+      disabled,
+      onclick: () => { if (o.value !== value) onChange(o.value); },
+    }, o.label)));
+}
+
+function toggle(checked, onChange, { disabled = false, label } = {}) {
+  return h('button.toggle', {
+    type: 'button', role: 'switch', 'aria-checked': String(!!checked), 'aria-label': label, disabled,
+    onclick: () => onChange(!checked),
+  });
+}
+
+function stepper(value, { min, max, disabled = false, label }, onChange) {
+  return h('div.stepper', { role: 'group', 'aria-label': label },
+    h('button.small', { type: 'button', 'aria-label': 'weniger', disabled: disabled || (min != null && value <= min), onclick: () => onChange(value - 1) }, '−'),
+    h('output', null, String(value)),
+    h('button.small', { type: 'button', 'aria-label': 'mehr', disabled: disabled || (max != null && value >= max), onclick: () => onChange(value + 1) }, '+'));
+}
+
+/**
+ * Ein Formularfeld aus einem Schema-Eintrag. Wird für jedes Spiel automatisch
+ * gebaut: bool → Schalter, int → Stepper, choice → Segmente (bis 4) oder Liste.
+ */
+function schemaField(field, value, onChange, { readOnly = false } = {}) {
+  const labelBox = h('div.grow', null, field.label, field.hint ? h('span.hint', null, field.hint) : null);
+  const common = { disabled: readOnly, label: field.label };
+  if (field.type === 'bool') {
+    return h('div.row', { 'data-key': field.key }, labelBox, toggle(value, onChange, common));
+  }
+  if (field.type === 'int') {
+    return h('div.row', { 'data-key': field.key }, labelBox, stepper(value, { ...common, min: field.min, max: field.max }, onChange));
+  }
+  if (field.type === 'choice') {
+    if (field.options.length <= 4) {
+      return h('div.row.stack', { 'data-key': field.key }, labelBox, segmented(field.options, value, onChange, common));
+    }
+    const sel = h('select.field-input', {
+      disabled: readOnly, 'aria-label': field.label,
+      onchange: e => {
+        const o = field.options[Number(e.target.value)];
+        if (o) onChange(o.value);
+      },
+    }, field.options.map((o, i) => h('option', { value: String(i), selected: o.value === value }, o.label)));
+    return h('div.row.stack', { 'data-key': field.key }, labelBox, sel);
+  }
+  return h('div.row', null, labelBox, valueLabel(field, value));
+}
+
+/** Alle sichtbaren Felder eines Schemas als Liste. */
+function rulesForm(schema, rules, onChange, opts) {
+  return h('div.list', null,
+    schema.filter(f => isFieldVisible(f, rules))
+      .map(f => schemaField(f, rules[f.key], v => onChange({ ...rules, [f.key]: v }), opts)));
+}
+
+// ── Datei-Helfer ─────────────────────────────────────────────────
+
+function downloadText(filename, text, type = 'application/json') {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function pickTextFile(accept = '.json,application/json,text/plain') {
+  return new Promise(resolve => {
+    const input = h('input', { type: 'file', accept, style: 'display:none' });
+    input.addEventListener('change', async () => {
+      const f = input.files && input.files[0];
+      input.remove();
+      resolve(f ? await f.text() : null);
+    });
+    document.body.append(input);
+    input.click();
+  });
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ── Regeldialog ──────────────────────────────────────────────────
+
+/**
+ * Regeldialog für ein Spiel. Presets sind schreibgeschützt (Duplizieren zum
+ * Anpassen), eigene Profile werden bei jeder Änderung sofort gespeichert.
+ * profiles: Objekt aus createProfiles(), onChange(): Aufrufer neu zeichnen.
+ */
+function openRulesDialog({ game, profiles, profileId, onChange }) {
+  let id = profileId;
+  let confirmDelete = false;
+  const schema = game.rules.schema;
+
+  const changed = () => { if (onChange) onChange(id); };
+  const checkSave = () => { if (!profiles.saveOk) toast('Speichern hat nicht geklappt. Änderung gilt nur bis zum Schließen.', 'error'); };
+
+  return openSheet({
+    title: () => `Regeln: ${game.title}`,
+    render: api => {
+      const p = profiles.get(id) || profiles.active(game.id);
+      id = p.id;
+      const parts = [];
+
+      // Profilauswahl
+      parts.push(h('div', null,
+        h('div.section-title', null, 'Regelprofil'),
+        h('div.list', { role: 'radiogroup' }, profiles.list(game.id).map(q =>
+          h('button.row-btn', {
+            type: 'button', role: 'radio', 'aria-checked': String(q.id === id), 'data-profile': q.id,
+            onclick: () => { id = q.id; confirmDelete = false; profiles.setActive(game.id, id); checkSave(); changed(); api.rerender(); },
+          },
+          h('span.radio'), h('span.grow', null, q.name), q.preset ? h('span.chip', null, icon('lock'), ' fest') : null)))));
+
+      // Name (nur eigene Profile)
+      if (!p.preset) {
+        const nameInput = h('input.field-input', {
+          type: 'text', value: p.name, maxlength: '40', 'aria-label': 'Name des Profils', enterkeyhint: 'done',
+        });
+        const commit = () => {
+          const n = nameInput.value.trim();
+          if (n === p.name) return;
+          try { profiles.update(id, { name: n }); checkSave(); changed(); api.rerender(); }
+          catch (e) { toast(e.message, 'error'); nameInput.value = p.name; }
+        };
+        nameInput.addEventListener('change', commit);
+        nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') nameInput.blur(); });
+        parts.push(h('div', null, h('div.section-title', null, 'Name'), nameInput));
+      }
+
+      // Optionen
+      parts.push(h('div', null,
+        h('div.section-title', null, 'Optionen'),
+        p.preset ? h('p.meta', { style: 'margin-bottom:8px' }, 'Dieses Profil ist fest. Zum Ändern erst duplizieren.') : null,
+        rulesForm(schema, p.rules, rules => {
+          profiles.update(id, { rules });
+          checkSave();
+          changed();
+          api.rerender();
+        }, { readOnly: p.preset })));
+
+      // Aktionen am Profil
+      const actions = [
+        h('button', {
+          type: 'button',
+          onclick: () => {
+            const np = profiles.duplicate(id);
+            id = np.id;
+            profiles.setActive(game.id, id);
+            checkSave();
+            changed();
+            api.rerender();
+            toast(`"${np.name}" angelegt`, 'ok');
+          },
+        }, icon('copy'), p.preset ? 'Duplizieren und anpassen' : 'Duplizieren'),
+      ];
+      if (!p.preset) {
+        actions.push(h('button.danger', {
+          type: 'button',
+          onclick: () => {
+            if (!confirmDelete) { confirmDelete = true; api.rerender(); return; }
+            const name = p.name;
+            profiles.remove(id);
+            id = profiles.active(game.id).id;
+            confirmDelete = false;
+            checkSave();
+            changed();
+            api.rerender();
+            toast(`"${name}" gelöscht`, 'ok');
+          },
+        }, icon('trash'), confirmDelete ? 'Wirklich löschen?' : 'Löschen'));
+      }
+      parts.push(h('div.btn-row', null, actions));
+
+      // Tauschen zwischen Geräten
+      parts.push(h('div', null,
+        h('div.section-title', null, 'Eigene Profile tauschen'),
+        h('div.btn-row', null,
+          h('button', {
+            type: 'button',
+            onclick: () => exportProfiles(game, profiles),
+          }, icon('download'), 'Exportieren'),
+          h('button', {
+            type: 'button',
+            onclick: async () => {
+              const text = await pickTextFile();
+              if (text != null) { importProfiles(profiles, text); changed(); api.rerender(); }
+            },
+          }, icon('upload'), 'Datei importieren'),
+          h('button', {
+            type: 'button',
+            onclick: () => openPasteSheet(profiles, () => { changed(); api.rerender(); }),
+          }, 'Text einfügen')),
+        h('p.meta', { style: 'margin-top:8px' }, 'Export enthält nur eigene Profile. Am iPhone: Datei in "Dateien" sichern oder per AirDrop schicken.')));
+
+      return parts;
+    },
+    foot: api => h('button.primary.wide', { type: 'button', onclick: api.close }, 'Fertig'),
+  });
+}
+
+function exportProfiles(game, profiles) {
+  const own = profiles.list(game.id).filter(p => !p.preset);
+  if (!own.length) { toast('Noch keine eigenen Profile. Erst ein Preset duplizieren.'); return; }
+  const text = profiles.exportJSON(game.id);
+  downloadText(`reisespiel-regeln-${game.id}.json`, text);
+  copyText(text).then(ok => toast(ok ? 'Exportiert und in die Zwischenablage kopiert' : 'Exportiert', 'ok'));
+}
+
+function importProfiles(profiles, text) {
+  try {
+    const res = profiles.importJSON(text);
+    const parts = [];
+    if (res.added.length) parts.push(`${res.added.length} neu: ${res.added.join(', ')}`);
+    if (res.skipped.length) parts.push(`${res.skipped.length} übersprungen (${res.skipped.map(s => `${s.name}: ${s.reason}`).join('; ')})`);
+    if (res.warnings.length) parts.push(`${res.warnings.length} Werte auf Standard gesetzt`);
+    toast(parts.join(' · ') || 'Nichts zu importieren', res.added.length ? 'ok' : 'info');
+    return true;
+  } catch (e) {
+    toast(e.message, 'error');
+    return false;
+  }
+}
+
+function openPasteSheet(profiles, done) {
+  const ta = h('textarea.field-input', { placeholder: 'Exportierten Text hier einfügen', 'aria-label': 'Profil-Text' });
+  openSheet({
+    title: 'Profile aus Text',
+    render: () => [ta],
+    foot: api => h('button.primary.wide', {
+      type: 'button',
+      onclick: () => { if (importProfiles(profiles, ta.value)) { api.close(); done(); } },
+    }, 'Importieren'),
+  });
+}
+
+return Object.freeze({ h, icon, iconButton, toast, openSheet, segmented, toggle, stepper, schemaField, rulesForm, downloadText, pickTextFile, copyText, openRulesDialog });
+})();
+
+// ═══ games/tictactoe/rules.js ═══
+const __m_games_tictactoe_rules = (() => {
+// ── Tic-Tac-Toe: Regeloptionen ────────────────────────────────────
+// Testspiel für das Gerüst. Quelle der Wahrheit: docs/RULES.md
+
+const schema = [
+  {
+    key: 'firstPlayer',
+    label: 'Wer fängt an',
+    type: 'choice',
+    default: 'x',
+    options: [
+      { value: 'x', label: 'Kreuz' },
+      { value: 'o', label: 'Kreis' },
+      { value: 'zufall', label: 'Zufall' },
+    ],
+  },
+  {
+    key: 'misere',
+    label: 'Verkehrt herum',
+    type: 'bool',
+    default: false,
+    hint: 'Wer drei in einer Reihe hat, verliert.',
+  },
+];
+
+const presets = [
+  { id: 'offiziell', name: 'Offiziell', rules: {} },
+  { id: 'verkehrt', name: 'Verkehrt herum', rules: { misere: true } },
+];
+
+return Object.freeze({ schema, presets });
+})();
+
+// ═══ games/tictactoe/engine.js ═══
+const __m_games_tictactoe_engine = (() => {
+// ── Tic-Tac-Toe: Engine ───────────────────────────────────────────
+// Rein funktional, kein DOM. Spieler 0 = Kreuz (X), Spieler 1 = Kreis (O).
+// Zustand: { rules, players, board[9] (0 | 1 | null), turn, moves[] }
+// Zug: { cell: 0..8 }
+
+const { rngInt, seedFrom } = __m_core_rng;
+
+const LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+];
+
+function createGame(rules, players, seed) {
+  let turn = 0;
+  if (rules.firstPlayer === 'o') turn = 1;
+  else if (rules.firstPlayer === 'zufall') [turn] = rngInt(seedFrom(seed), 2);
+  return {
+    rules: { ...rules },
+    players: players.map(p => ({ ...p })),
+    board: Array(9).fill(null),
+    turn,
+    moves: [],
+  };
+}
+
+/** Erste fertige Reihe: { player, line } oder null. */
+function findLine(board) {
+  for (const line of LINES) {
+    const [a, b, c] = line;
+    if (board[a] !== null && board[a] === board[b] && board[a] === board[c]) {
+      return { player: board[a], line };
+    }
+  }
+  return null;
+}
+
+function status(state) {
+  const hit = findLine(state.board);
+  if (hit) {
+    const winner = state.rules.misere ? 1 - hit.player : hit.player;
+    return { over: true, winner, scores: null, turn: null, line: hit.line };
+  }
+  if (state.board.every(c => c !== null)) {
+    return { over: true, winner: null, scores: null, turn: null, line: null };
+  }
+  return { over: false, winner: null, scores: null, turn: state.turn, line: null };
+}
+
+function legalMoves(state) {
+  if (status(state).over) return [];
+  const out = [];
+  state.board.forEach((c, i) => { if (c === null) out.push({ cell: i }); });
+  return out;
+}
+
+function applyMove(state, move) {
+  const cell = move && move.cell;
+  if (!legalMoves(state).some(m => m.cell === cell)) {
+    throw new Error(`Ungültiger Zug: ${JSON.stringify(move)}`);
+  }
+  const board = state.board.slice();
+  board[cell] = state.turn;
+  return {
+    ...state,
+    board,
+    turn: 1 - state.turn,
+    moves: [...state.moves, { player: state.turn, cell }],
+  };
+}
+
+/** Tic-Tac-Toe hat keine versteckten Infos: die Sicht ist eine Kopie plus "me". */
+function view(state, playerIndex) {
+  return {
+    ...state,
+    board: state.board.slice(),
+    moves: state.moves.slice(),
+    me: playerIndex,
+  };
+}
+
+return Object.freeze({ LINES, createGame, findLine, status, legalMoves, applyMove, view });
+})();
+
+// ═══ games/tictactoe/ai.js ═══
+const __m_games_tictactoe_ai = (() => {
+// ── Tic-Tac-Toe: Computergegner ───────────────────────────────────
+// Bekommt nur die Sicht (view), nie den vollen Zustand.
+// Stufen: leicht = meist zufällig, mittel = gewinnt und blockt, schwer = perfekt (Minimax).
+
+const { legalMoves, applyMove, status } = __m_games_tictactoe_engine;
+const { makeRng } = __m_core_rng;
+
+function scoreFor(st, me, depth) {
+  const s = status(st);
+  if (!s.over) return null;
+  if (s.winner === null) return 0;
+  return s.winner === me ? 10 - depth : depth - 10;
+}
+
+function minimax(st, me, depth, memo) {
+  const key = st.board.map(c => (c === null ? '-' : c)).join('') + st.turn;
+  if (memo.has(key)) return memo.get(key);
+  let val = scoreFor(st, me, depth);
+  if (val === null) {
+    const vals = legalMoves(st).map(m => minimax(applyMove(st, m), me, depth + 1, memo));
+    val = st.turn === me ? Math.max(...vals) : Math.min(...vals);
+  }
+  memo.set(key, val);
+  return val;
+}
+
+/** Alle Züge, die den Spieler am Zug sofort gewinnen lassen. */
+function winningMoves(st) {
+  const me = st.turn;
+  return legalMoves(st).filter(m => status(applyMove(st, m)).winner === me);
+}
+
+/** Züge, die nicht sofort verlieren und nach denen der Gegner nicht sofort gewinnen kann. */
+function safeMoves(st) {
+  const opp = 1 - st.turn;
+  return legalMoves(st).filter(m => {
+    const next = applyMove(st, m);
+    if (status(next).winner === opp) return false; // z. B. bei "Verkehrt herum" eigene Reihe
+    return winningMoves(next).length === 0;
+  });
+}
+
+function chooseMove(view, rules, level = 'mittel', rng = makeRng(view.moves.length + 1)) {
+  const st = view;
+  const moves = legalMoves(st);
+  if (!moves.length) return null;
+  const me = st.turn;
+
+  if (level === 'leicht') {
+    // Ab und zu sieht auch der leichte Gegner einen Gewinnzug.
+    const win = winningMoves(st);
+    if (win.length && rng.next() < 0.5) return rng.pick(win);
+    return rng.pick(moves);
+  }
+
+  if (level === 'mittel') {
+    const win = winningMoves(st);
+    if (win.length) return rng.pick(win);
+    const safe = safeMoves(st);
+    if (safe.length) return rng.pick(safe);
+    return rng.pick(moves);
+  }
+
+  // schwer: perfekter Zug, bei Gleichstand zufällig unter den besten
+  // Tiefe steckt im Wert (schneller Sieg besser), deshalb Memo je Zugzahl eindeutig.
+  const memo = new Map();
+  let best = -Infinity;
+  let bestMoves = [];
+  for (const m of moves) {
+    const v = minimax(applyMove(st, m), me, 1, memo);
+    if (v > best) { best = v; bestMoves = [m]; }
+    else if (v === best) bestMoves.push(m);
+  }
+  return rng.pick(bestMoves);
+}
+
+return Object.freeze({ chooseMove });
+})();
+
+// ═══ games/tictactoe/ui.js ═══
+const __m_games_tictactoe_ui = (() => {
+// ── Tic-Tac-Toe: Darstellung und Eingabe ──────────────────────────
+// Bekommt vom Spielbildschirm ein api-Objekt:
+//   api.state()      aktueller Zustand (nur zum Anzeigen)
+//   api.status()     { over, winner, turn, line }
+//   api.canPlay()    true, wenn ein Mensch am Zug ist
+//   api.play(move)   Zug ausführen
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function mark(player) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('class', 'mark');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = player === 0
+    ? '<path class="x" d="M22 22L78 78M78 22L22 78"/>'
+    : '<circle class="o" cx="50" cy="50" r="30"/>';
+  return svg;
+}
+
+function mount(root, api) {
+  const board = document.createElement('div');
+  board.className = 'ttt';
+  board.setAttribute('role', 'grid');
+  const cells = [];
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cell';
+    b.dataset.cell = String(i);
+    b.addEventListener('click', () => {
+      if (api.canPlay() && api.state().board[i] === null) api.play({ cell: i });
+    });
+    cells.push(b);
+    board.append(b);
+  }
+  root.append(board);
+
+  const shown = Array(9).fill(null);
+
+  function update() {
+    const st = api.state();
+    const s = api.status();
+    const playable = api.canPlay();
+    st.board.forEach((c, i) => {
+      const b = cells[i];
+      if (shown[i] !== c) {
+        b.replaceChildren(...(c === null ? [] : [mark(c)]));
+        shown[i] = c;
+      }
+      b.disabled = !playable || c !== null;
+      b.classList.toggle('win', !!(s.line && s.line.includes(i)));
+      const who = c === null ? 'leer' : c === 0 ? 'Kreuz' : 'Kreis';
+      b.setAttribute('aria-label', `Feld ${i + 1}: ${who}`);
+    });
+  }
+
+  update();
+  return { update, destroy() { board.remove(); } };
+}
+
+return Object.freeze({ mount });
+})();
+
+// ═══ games/tictactoe/index.js ═══
+const __m_games_tictactoe_index = (() => {
+// ── Tic-Tac-Toe: Einhängen ins Menü ───────────────────────────────
+const rules = __m_games_tictactoe_rules;
+const engine = __m_games_tictactoe_engine;
+const ai = __m_games_tictactoe_ai;
+const ui = __m_games_tictactoe_ui;
+
+const game = {
+  id: 'tictactoe',
+  title: 'Tic-Tac-Toe',
+  short: 'Drei in einer Reihe',
+  sides: ['Kreuz', 'Kreis'],
+  rules,
+  engine,
+  ai,
+  ui,
+};
+
+return Object.freeze({ game });
+})();
+
+// ═══ games/index.js ═══
+const __m_games_index = (() => {
+// ── Spiele-Verzeichnis ────────────────────────────────────────────
+// Neue Spiele hier eintragen. Geplante Spiele erscheinen im Menü als "kommt bald".
+const { game: tictactoe } = __m_games_tictactoe_index;
+
+const GAMES = [tictactoe];
+
+const PLANNED = [
+  { title: 'Dame', short: 'Brettspiel' },
+  { title: 'Mühle', short: 'Brettspiel' },
+  { title: 'Mensch ärgere dich nicht', short: 'Würfeln und rauswerfen' },
+  { title: 'Schach', short: 'Brettspiel' },
+  { title: 'Uno', short: 'Kartenspiel' },
+  { title: 'Skip-Bo', short: 'Kartenspiel' },
+  { title: '11er raus', short: 'Kartenspiel' },
+];
+
+return Object.freeze({ GAMES, PLANNED });
+})();
+
+// ═══ app/main.js ═══
+const __m_app_main = (() => {
+// ── App: Menü, Spielvorbereitung, Spielbildschirm ─────────────────
+// Verdrahtet Speicher, Profile und Spiele. Render-Muster wie gewohnt:
+// Daten ändern → speichern → zuständigen Bildschirm neu zeichnen.
+
+const { VERSION, CHANGELOG } = __m_core_version;
+const { createStorage } = __m_core_storage;
+const { createProfiles, checkSchema, rulesSummary } = __m_core_profiles;
+const { newSeed, makeRng } = __m_core_rng;
+const { startMatch, currentState, currentPlayer, playMove, undoMove, toSaved, restoreMatch } = __m_core_match;
+const { h, icon, iconButton, toast, openSheet, segmented, openRulesDialog } = __m_core_ui_kit;
+const { GAMES, PLANNED } = __m_games_index;
+
+const AI_DELAY = 550;          // ms, damit man den Computerzug mitbekommt
+const LEVELS = [
+  { value: 'leicht', label: 'Leicht' },
+  { value: 'mittel', label: 'Mittel' },
+  { value: 'schwer', label: 'Schwer' },
+];
+const SETTINGS_KEY = 'einstellungen.v1';
+const MATCH_KEY = 'partie.v1';
+
+// ── Start ────────────────────────────────────────────────────────
+
+const storage = createStorage();
+const gamesById = Object.fromEntries(GAMES.map(g => [g.id, g]));
+for (const g of GAMES) checkSchema(g.id, g.rules.schema, g.rules.presets);
+const profiles = createProfiles({ storage, games: gamesById });
+const app = document.getElementById('app');
+
+const settings = loadSettings();
+let screenCleanup = null;
+
+function loadSettings() {
+  const s = storage.load(SETTINGS_KEY, null);
+  const out = { setup: {} };
+  if (s && s.setup && typeof s.setup === 'object') {
+    for (const [id, v] of Object.entries(s.setup)) {
+      if (!gamesById[id] || !v) continue;
+      out.setup[id] = {
+        mode: v.mode === 'zuzweit' ? 'zuzweit' : 'computer',
+        level: LEVELS.some(l => l.value === v.level) ? v.level : 'mittel',
+        side: v.side === 1 ? 1 : 0,
+      };
+    }
+  }
+  return out;
+}
+function saveSettings() {
+  if (!storage.save(SETTINGS_KEY, settings)) toast('Einstellungen konnten nicht gespeichert werden', 'error');
+}
+function setupOf(gameId) {
+  return settings.setup[gameId] || (settings.setup[gameId] = { mode: 'computer', level: 'mittel', side: 0 });
+}
+
+function show(renderFn) {
+  if (screenCleanup) { screenCleanup(); screenCleanup = null; }
+  app.replaceChildren();
+  window.scrollTo(0, 0);
+  screenCleanup = renderFn(app) || null;
+}
+
+function topbar(title, { back, actions = [] } = {}) {
+  return h('header.topbar', null,
+    back ? iconButton('back', 'Zurück', back) : null,
+    h('h1', null, title),
+    h('div.actions', null, actions));
+}
+
+// ── Menü ─────────────────────────────────────────────────────────
+
+function showMenu() {
+  show(root => {
+    const saved = storage.load(MATCH_KEY, null);
+    const resumeGame = saved && gamesById[saved.gameId];
+    const resumable = resumeGame ? restoreMatch(resumeGame, saved) : null;
+    const resumeOpen = resumable && currentPlayer(resumeGame, resumable) !== null;
+
+    root.append(
+      topbar('Reisespiel'),
+      h('main.screen', null,
+        storage.persistent ? null : h('div.note.warn.section', null,
+          'Der Browser lässt gerade nichts speichern (privates Surfen?). Eigene Regeln und Spielstände gehen beim Schließen verloren.'),
+        resumeOpen ? h('div.section', null,
+          h('button.game-card.resume', { type: 'button', onclick: () => showGame(resumeGame, resumable) },
+            h('span.t', null, `Weiterspielen: ${resumeGame.title}`),
+            h('span.s', null, `${resumable.profileName || 'Regeln'} · ${resumable.moves.length} Züge`))) : null,
+        h('div.section', null,
+          h('div.section-title', null, 'Spiele'),
+          h('div.game-grid', null,
+            GAMES.map(g => h('button.game-card', { type: 'button', 'data-game': g.id, onclick: () => showSetup(g) },
+              h('span.t', null, g.title), h('span.s', null, g.short))),
+            PLANNED.map(p => h('button.game-card', { type: 'button', disabled: true },
+              h('span.t', null, p.title), h('span.s', null, 'kommt bald'))))),
+        h('div.section.game-foot', null,
+          h('button.link-btn', { type: 'button', onclick: showChangelog }, `Version ${VERSION} · Was ist neu?`))));
+  });
+}
+
+function showChangelog() {
+  openSheet({
+    title: 'Was ist neu?',
+    render: () => CHANGELOG.map(c => h('div', null,
+      h('div.section-title', null, `Version ${c.version} · ${c.datum}`),
+      h('ul', { style: 'margin:0;padding-left:20px' }, c.punkte.map(p => h('li', null, p))))),
+  });
+}
+
+// ── Spielvorbereitung ────────────────────────────────────────────
+
+function showSetup(game) {
+  show(root => {
+    const main = h('main.screen');
+    root.append(topbar(game.title, { back: showMenu }), main);
+
+    function render() {
+      const su = setupOf(game.id);
+      const prof = profiles.active(game.id);
+      const set = (k, v) => { su[k] = v; saveSettings(); render(); };
+
+      main.replaceChildren(...[
+        h('div.section', null,
+          h('div.section-title', null, 'Gegner'),
+          segmented([{ value: 'computer', label: 'Computer' }, { value: 'zuzweit', label: 'Zu zweit' }],
+            su.mode, v => set('mode', v), { label: 'Gegner' })),
+        su.mode === 'computer' ? h('div.section', null,
+          h('div.section-title', null, 'Stärke'),
+          segmented(LEVELS, su.level, v => set('level', v), { label: 'Stärke' })) : null,
+        su.mode === 'computer' ? h('div.section', null,
+          h('div.section-title', null, 'Du spielst'),
+          segmented(game.sides.map((s, i) => ({ value: i, label: s })), su.side, v => set('side', v), { label: 'Du spielst' })) : null,
+        h('div.section', null,
+          h('div.section-title', null, 'Regeln'),
+          h('div.list', null,
+            h('button.row-btn', {
+              type: 'button', 'data-action': 'regeln',
+              onclick: () => openRulesDialog({ game, profiles, profileId: prof.id, onChange: render }),
+            },
+            icon('rules'),
+            h('span.grow', null, prof.name, h('span.hint', null, rulesSummary(game.rules.schema, prof.rules).join(' · '))),
+            icon('chevron')))),
+        h('div.section', null,
+          h('button.primary.wide', { type: 'button', 'data-action': 'start', onclick: () => newMatch(game) }, 'Los geht’s')),
+      ].filter(Boolean));
+    }
+    render();
+  });
+}
+
+function playersFor(game, su) {
+  if (su.mode === 'zuzweit') return game.sides.map(name => ({ type: 'human', name }));
+  return game.sides.map((name, i) => (i === su.side
+    ? { type: 'human', name }
+    : { type: 'ai', name, level: su.level }));
+}
+
+function newMatch(game) {
+  const su = setupOf(game.id);
+  const prof = profiles.active(game.id);
+  const m = startMatch(game, prof.rules, playersFor(game, su), newSeed(), { profileName: prof.name, mode: su.mode });
+  showGame(game, m);
+}
+
+// ── Spielbildschirm ──────────────────────────────────────────────
+
+function showGame(game, startM) {
+  show(root => {
+    let m = startM;
+    let aiTimer = null;
+    let alive = true;
+
+    const statusEl = h('div.game-status', { role: 'status', 'aria-live': 'polite' });
+    const boardBox = h('div');
+    const foot = h('div.game-foot');
+    const undoBtn = iconButton('undo', 'Rückgängig', () => {
+      const prev = undoMove(game, m);
+      if (prev) { m = prev; afterChange(); }
+    });
+    const restartBtn = iconButton('restart', 'Neues Spiel', () => confirmRestart());
+
+    root.append(
+      topbar(game.title, { back: showMenu, actions: [undoBtn, restartBtn] }),
+      h('main.screen', null, statusEl, boardBox, foot));
+
+    const vsComputer = m.players.some(p => p.type === 'ai');
+    const isHumanTurn = () => {
+      const t = currentPlayer(game, m);
+      return t !== null && m.players[t].type === 'human';
+    };
+
+    const ui = game.ui.mount(boardBox, {
+      state: () => currentState(m),
+      status: () => game.engine.status(currentState(m)),
+      canPlay: () => alive && isHumanTurn(),
+      play: move => { m = playMove(game, m, move); afterChange(); },
+    });
+
+    function sideSpan(i) { return h('span', { class: `p${i}` }, game.sides[i]); }
+
+    function renderStatus() {
+      const s = game.engine.status(currentState(m));
+      statusEl.classList.remove('thinking');
+      if (s.over) {
+        if (s.winner === null) statusEl.replaceChildren('Unentschieden');
+        else if (vsComputer) statusEl.replaceChildren(m.players[s.winner].type === 'human' ? 'Du hast gewonnen!' : 'Der Computer gewinnt');
+        else statusEl.replaceChildren(sideSpan(s.winner), ' gewinnt!');
+      } else if (m.players[s.turn].type === 'ai') {
+        statusEl.replaceChildren('Computer denkt');
+        statusEl.classList.add('thinking');
+      } else if (vsComputer) {
+        statusEl.replaceChildren('Du bist dran (', sideSpan(s.turn), ')');
+      } else {
+        statusEl.replaceChildren(sideSpan(s.turn), ' ist dran');
+      }
+
+      const summary = rulesSummary(game.rules.schema, m.rules).join(' · ');
+      foot.replaceChildren(...[
+        s.over ? h('div.btn-row', { style: 'width:100%;max-width:420px' },
+          h('button', { type: 'button', onclick: showMenu }, 'Menü'),
+          h('button.primary', { type: 'button', 'data-action': 'nochmal', onclick: () => newMatch(game) }, 'Nochmal')) : null,
+        h('p.meta', null, `Regeln: ${m.profileName || 'eigene'}`, h('br'), summary),
+      ].filter(Boolean));
+      undoBtn.disabled = !undoMove(game, m);
+    }
+
+    function persist() {
+      if (!storage.save(MATCH_KEY, toSaved(m))) {
+        // Spielstand ist verzichtbar, nur einmal melden
+        if (!persist.warned) { persist.warned = true; toast('Spielstand kann nicht gespeichert werden', 'error'); }
+      }
+    }
+
+    function scheduleAi() {
+      clearTimeout(aiTimer);
+      const t = currentPlayer(game, m);
+      if (t === null || m.players[t].type !== 'ai') return;
+      const forM = m;
+      aiTimer = setTimeout(() => {
+        if (!alive || m !== forM) return;
+        const p = m.players[t];
+        const view = game.engine.view(currentState(m), t);
+        const rng = makeRng(`${m.seed}:${m.moves.length}`);
+        const move = game.ai.chooseMove(view, m.rules, p.level, rng);
+        m = playMove(game, m, move);
+        afterChange();
+      }, AI_DELAY);
+    }
+
+    function afterChange() {
+      persist();
+      ui.update();
+      renderStatus();
+      scheduleAi();
+    }
+
+    function confirmRestart() {
+      const s = game.engine.status(currentState(m));
+      if (s.over || m.moves.length === 0) { newMatch(game); return; }
+      openSheet({
+        title: 'Neues Spiel?',
+        render: () => [h('p', null, 'Das laufende Spiel wird abgebrochen.')],
+        foot: api => h('div.btn-row', null,
+          h('button', { type: 'button', onclick: api.close }, 'Weiterspielen'),
+          h('button.primary', { type: 'button', onclick: () => { api.close(); newMatch(game); } }, 'Neues Spiel')),
+      });
+    }
+
+    afterChange();
+
+    return () => { alive = false; clearTimeout(aiTimer); ui.destroy(); };
+  });
+}
+
+// ── Offline (Service Worker) ─────────────────────────────────────
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(location.protocol)) return;   // als lokale Datei geöffnet: kein Offline-Cache nötig
+  navigator.serviceWorker.register('sw.js').catch(() => { /* ohne SW läuft die App trotzdem */ });
+}
+
+showMenu();
+registerServiceWorker();
+
+return Object.freeze({  });
+})();
+})();
+</script>
+</body>
+</html>

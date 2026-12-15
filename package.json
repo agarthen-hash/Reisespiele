@@ -1,0 +1,10 @@
+{
+  "name": "reisespiel",
+  "private": true,
+  "type": "module",
+  "description": "Spielesammlung mit einstellbaren Regeln, offline, mit Computergegner",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node --test"
+  }
+}
