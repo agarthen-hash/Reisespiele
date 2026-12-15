@@ -7,7 +7,7 @@ Mehrere Klassiker in einer App, offline spielbar auf **PC (Browser) und iPhone (
 | Status | Spiel | Typ |
 |---|---|---|
 | vorhanden (Testspiel fürs Gerüst) | Tic-Tac-Toe | Brett |
-| geplant | Dame | Brett |
+| vorhanden (v0.02) | Dame | Brett |
 | geplant | Mühle | Brett |
 | geplant | Mensch ärgere dich nicht | Brett + Würfel |
 | vorhanden (aus Schachcomputer übernehmen) | Schach | Brett |
@@ -45,7 +45,7 @@ reisespiel/
       ai.js           # Computergegner (Stufen leicht/mittel/schwer)
       ui.js           # Darstellung und Eingabe: mount(root, api) -> { update, destroy }
       engine.test.js  # Node-Tests (Engine + KI)
-    dame/ ...         # als Nächstes
+    dame/             # Dame 8×8 / 10×10, KI mit Alpha-Beta-Suche
   app/
     main.js           # Menü, Spielvorbereitung, Spielbildschirm
     styles.css        # Optik (adrian-design, Theme chrome, iPhone zuerst)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Reisespiel v0.01</title>
+<title>Reisespiel v0.02</title>
 <meta name="theme-color" content="#0D0D0D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -305,6 +305,39 @@ textarea.field-input { min-height: 140px; padding: var(--sp-2) var(--sp-3); font
 .cell .mark { animation: pop var(--t-base) var(--ease); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 
+/* Dame-Brett */
+.dame-wrap { --size: min(94vw, 62vh, 520px); width: var(--size); margin: 0 auto; }
+.dame-info { display: flex; justify-content: space-between; font-size: var(--fs-sm); font-weight: var(--fw-semi);
+  margin-bottom: var(--sp-2); font-variant-numeric: tabular-nums; }
+.dame-info .p0 { color: var(--p0); } .dame-info .p1 { color: var(--p1); }
+.dame {
+  width: var(--size); height: var(--size);
+  display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
+  border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line);
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.dame .sq { position: relative; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; min-width: 0; min-height: 0; }
+.dame .light { background: #2A2A2A; }
+.dame .dark { background: #121212; }
+.dame .dark:disabled { cursor: default; opacity: 1; }
+.dame .dark.last { background: #1E1B24; }
+.dame .dark.sel, .dame .dark.path { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.dame .dark.target::after, .dame .dark.final::after {
+  content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: var(--accent); opacity: .85; }
+.dame .dark.final::after { opacity: .4; }
+.dame .dark.lastcap::after { content: ""; position: absolute; width: 44%; height: 44%; border-radius: 50%; background: none;
+  border: 2px dashed var(--text-2); opacity: .7; }
+.dame .dark.can .pc { box-shadow: 0 0 0 3px var(--accent); }
+.dame .dark.doomed .pc { opacity: .35; }
+.dame .pc {
+  width: 76%; height: 76%; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); animation: pop var(--t-base) var(--ease);
+}
+.dame .pc.p0 { background: var(--p0); } .dame .pc.p1 { background: var(--p1); }
+.dame .pc.king { box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.55); }
+.dame .pc svg { width: 58%; height: 58%; fill: rgba(0,0,0,.55); }
+.dame-hint { min-height: 2.6em; margin-top: var(--sp-3); text-align: center; font-size: var(--fs-sm); color: var(--text-2); }
+
 </style>
 </head>
 <body>
@@ -319,9 +352,18 @@ const __m_core_version = (() => {
 // Einzige Quelle für die Versionsnummer. tools/build.js liest VERSION von hier
 // und schreibt sie in Dateinamen, <title>, Manifest und Service-Worker-Cache.
 
-const VERSION = '0.01';
+const VERSION = '0.02';
 
 const CHANGELOG = [
+  {
+    version: '0.02',
+    datum: '15.12.2026',
+    punkte: [
+      'Neues Spiel: Dame auf 8 × 8 oder 10 × 10, Computergegner in drei Stufen',
+      'Regeln einstellbar: Rückwärtsschlagen, fliegende Dame, Schlagzwang, Mehrheitsschlag, Grundlinie, Remis',
+      'Presets: Offiziell, Hausregeln, International 10 × 10, Einfach (für Kinder)',
+    ],
+  },
   {
     version: '0.01',
     datum: '13.12.2026',
@@ -1244,6 +1286,678 @@ function openPasteSheet(profiles, done) {
 return Object.freeze({ h, icon, iconButton, toast, openSheet, segmented, toggle, stepper, schemaField, rulesForm, downloadText, pickTextFile, copyText, openRulesDialog });
 })();
 
+// ═══ games/dame/rules.js ═══
+const __m_games_dame_rules = (() => {
+// ── Dame: Regeloptionen ───────────────────────────────────────────
+// Quelle der Wahrheit: docs/RULES.md (Abschnitt Dame)
+// Seiten: 0 = Blau (zieht wie Weiß, unten), 1 = Rosa (zieht wie Schwarz, oben).
+
+const schema = [
+  {
+    key: 'boardSize',
+    label: 'Brett',
+    type: 'choice',
+    default: 8,
+    options: [
+      { value: 8, label: '8 × 8' },
+      { value: 10, label: '10 × 10' },
+    ],
+    hint: '10 × 10 ist die internationale Variante mit 20 Steinen je Seite.',
+  },
+  {
+    key: 'menCaptureBackward',
+    label: 'Steine schlagen rückwärts',
+    type: 'bool',
+    default: true,
+    hint: 'Einfache Steine dürfen beim Schlagen auch nach hinten springen.',
+  },
+  {
+    key: 'kingFlying',
+    label: 'Fliegende Dame',
+    type: 'bool',
+    default: true,
+    hint: 'Die Dame zieht und schlägt über beliebig viele freie Felder. Aus: nur ein Feld weit.',
+  },
+  {
+    key: 'mustCapture',
+    label: 'Schlagzwang',
+    type: 'bool',
+    default: true,
+    hint: 'Wer schlagen kann, muss schlagen. Aus: Schlagen ist freiwillig.',
+  },
+  {
+    key: 'majorityCapture',
+    label: 'Mehrheit schlagen',
+    type: 'bool',
+    default: false,
+    hint: 'Man muss den Schlag wählen, der die meisten Steine nimmt.',
+    showIf: { key: 'mustCapture', equals: true },
+  },
+  {
+    key: 'promotion',
+    label: 'Grundlinie beim Schlagen',
+    type: 'choice',
+    default: 'durch',
+    options: [
+      { value: 'durch', label: 'Weiterschlagen' },
+      { value: 'weiter', label: 'Sofort Dame' },
+      { value: 'stopp', label: 'Zug endet' },
+    ],
+    hint: 'Weiterschlagen: Stein schlägt weiter und wird nur Dame, wenn er auf der Grundlinie stehen bleibt. '
+      + 'Sofort Dame: wird Dame und schlägt als Dame weiter. Zug endet: wird Dame, Schluss.',
+  },
+  {
+    key: 'drawAfter',
+    label: 'Remis nach Zügen',
+    type: 'int',
+    min: 0,
+    max: 50,
+    default: 25,
+    hint: 'Unentschieden, wenn so viele Züge je Seite nur Damen ziehen, ohne zu schlagen. 0 = nie.',
+  },
+  {
+    key: 'firstPlayer',
+    label: 'Wer fängt an',
+    type: 'choice',
+    default: 'white',
+    options: [
+      { value: 'white', label: 'Blau' },
+      { value: 'black', label: 'Rosa' },
+    ],
+  },
+];
+
+const presets = [
+  { id: 'offiziell', name: 'Offiziell', rules: {} },
+  {
+    id: 'hausregeln',
+    name: 'Hausregeln',
+    rules: { menCaptureBackward: false },
+  },
+  {
+    id: 'international',
+    name: 'International 10 × 10',
+    rules: { boardSize: 10, majorityCapture: true },
+  },
+  {
+    id: 'einfach',
+    name: 'Einfach (für Kinder)',
+    rules: { menCaptureBackward: false, kingFlying: false, mustCapture: false, promotion: 'stopp' },
+  },
+];
+
+return Object.freeze({ schema, presets });
+})();
+
+// ═══ games/dame/engine.js ═══
+const __m_games_dame_engine = (() => {
+// ── Dame: Engine ──────────────────────────────────────────────────
+// Rein funktional, kein DOM. Spieler 0 = Blau (unten, zieht nach oben),
+// Spieler 1 = Rosa (oben, zieht nach unten). Gespielt wird auf den dunklen
+// Feldern: Feld i = Zeile * n + Spalte, Zeile 0 oben, dunkel wenn (Zeile + Spalte) ungerade.
+//
+// Zustand: { rules, players, n, board[n*n], turn, quiet, moves[], last }
+//   board: 0 leer, 1 Stein Blau, 2 Dame Blau, 3 Stein Rosa, 4 Dame Rosa
+//   quiet: Halbzüge in Folge nur mit Damen und ohne Schlagen (für Remis)
+// Zug: { from, steps: [Landefeld, ...] }   (bei Mehrfachschlag jede Landung)
+
+const EMPTY = 0;
+const DIRS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+const owner = v => (v ? (v - 1) >> 1 : -1);
+const isKing = v => v === 2 || v === 4;
+const man = p => (p === 0 ? 1 : 3);
+const king = p => (p === 0 ? 2 : 4);
+
+function rowsOf(n) { return n === 10 ? 4 : 3; }
+
+function createGame(rules, players, seed) {
+  const n = rules.boardSize === 10 ? 10 : 8;
+  const board = Array(n * n).fill(EMPTY);
+  const rows = rowsOf(n);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if ((r + c) % 2 === 0) continue;
+      if (r < rows) board[r * n + c] = man(1);
+      else if (r >= n - rows) board[r * n + c] = man(0);
+    }
+  }
+  return {
+    rules: { ...rules },
+    players: players.map(p => ({ ...p })),
+    n,
+    board,
+    turn: rules.firstPlayer === 'black' ? 1 : 0,
+    quiet: 0,
+    moves: [],
+    last: null,
+  };
+}
+
+const forward = p => (p === 0 ? -1 : 1);
+const promoRow = (p, n) => (p === 0 ? 0 : n - 1);
+
+// ── Zuggenerator ──────────────────────────────────────────────────
+
+/** Einfache Züge (ohne Schlagen) eines Steins. */
+function simpleMovesFrom(st, sq) {
+  const { n, board, rules } = st;
+  const v = board[sq];
+  const p = owner(v);
+  const r0 = Math.floor(sq / n), c0 = sq % n;
+  const out = [];
+  for (const [dr, dc] of DIRS) {
+    if (!isKing(v) && dr !== forward(p)) continue;
+    let r = r0 + dr, c = c0 + dc;
+    while (r >= 0 && r < n && c >= 0 && c < n && board[r * n + c] === EMPTY) {
+      out.push({ from: sq, steps: [r * n + c], caps: [] });
+      if (!isKing(v) || !rules.kingFlying) break;
+      r += dr; c += dc;
+    }
+  }
+  return out;
+}
+
+/**
+ * Alle vollständigen Schlagketten eines Steins. Geschlagene Steine bleiben bis
+ * zum Ende des Zuges liegen (dürfen nicht zweimal übersprungen werden).
+ */
+function capturesFrom(st, sq) {
+  const { n, board, rules } = st;
+  const v0 = board[sq];
+  const p = owner(v0);
+  const out = [];
+
+  function rec(pos, asKing, steps, caps) {
+    const r0 = Math.floor(pos / n), c0 = pos % n;
+    let found = false;
+    for (const [dr, dc] of DIRS) {
+      if (!asKing && !rules.menCaptureBackward && dr !== forward(p)) continue;
+      const flying = asKing && rules.kingFlying;
+      let r = r0 + dr, c = c0 + dc;
+      // bis zum ersten besetzten Feld laufen (nur fliegende Dame darf Abstand haben)
+      if (flying) {
+        while (r >= 0 && r < n && c >= 0 && c < n && (board[r * n + c] === EMPTY || r * n + c === sq)) { r += dr; c += dc; }
+      }
+      if (r < 0 || r >= n || c < 0 || c >= n) continue;
+      const over = r * n + c;
+      const ov = board[over];
+      if (over === sq || ov === EMPTY || owner(ov) === p || caps.includes(over)) continue;
+      // Landefelder dahinter
+      r += dr; c += dc;
+      while (r >= 0 && r < n && c >= 0 && c < n) {
+        const land = r * n + c;
+        if (board[land] !== EMPTY && land !== sq) break;
+        found = true;
+        const nSteps = [...steps, land];
+        const nCaps = [...caps, over];
+        const reachesRow = !asKing && Math.floor(land / n) === promoRow(p, n);
+        if (reachesRow && rules.promotion === 'stopp') {
+          out.push({ from: sq, steps: nSteps, caps: nCaps });
+        } else {
+          const nextKing = asKing || (reachesRow && rules.promotion === 'weiter');
+          if (!rec(land, nextKing, nSteps, nCaps)) out.push({ from: sq, steps: nSteps, caps: nCaps });
+        }
+        if (!flying) break;
+        r += dr; c += dc;
+      }
+    }
+    return found;
+  }
+
+  rec(sq, isKing(v0), [], []);
+  return out;
+}
+
+/** Alle Schlagzüge des Spielers am Zug (ohne Mehrheitsregel). */
+function allCaptures(st, p = st.turn) {
+  const out = [];
+  st.board.forEach((v, sq) => { if (owner(v) === p) out.push(...capturesFrom(st, sq)); });
+  return out;
+}
+
+/** Legale Züge nach Regeln, mit Schlagliste. */
+function normalMoves(st) {
+  const p = st.turn;
+  const caps = allCaptures(st);
+  if (caps.length && st.rules.mustCapture) {
+    if (!st.rules.majorityCapture) return caps;
+    const max = Math.max(...caps.map(m => m.caps.length));
+    return caps.filter(m => m.caps.length === max);
+  }
+  const simple = [];
+  st.board.forEach((v, sq) => { if (owner(v) === p) simple.push(...simpleMovesFrom(st, sq)); });
+  return [...caps, ...simple];
+}
+
+const strip = m => ({ from: m.from, steps: m.steps.slice() });
+
+/** Legale Züge inkl. Schlagliste (für UI und KI). */
+function legalMovesFull(state) {
+  if (status(state).over) return [];
+  return normalMoves(state);
+}
+
+function legalMoves(state) {
+  return legalMovesFull(state).map(strip);
+}
+
+// ── Zug ausführen ─────────────────────────────────────────────────
+
+function sameMove(a, b) {
+  return Array.isArray(b.steps) && a.from === b.from && a.steps.length === b.steps.length && a.steps.every((s, i) => s === b.steps[i]);
+}
+
+function applyMove(state, move) {
+  const ok = move && typeof move === 'object' && legalMovesFull(state).find(m => sameMove(m, move));
+  if (!ok) throw new Error(`Ungültiger Zug: ${JSON.stringify(move)}`);
+  return applyFull(state, ok);
+}
+
+/** Zug aus legalMovesFull ohne Prüfung ausführen (schnell, für die KI). */
+function applyFull(state, ok) {
+  const p = state.turn;
+  const n = state.n;
+  const board = state.board.slice();
+
+  const v = board[ok.from];
+  const to = ok.steps[ok.steps.length - 1];
+  board[ok.from] = EMPTY;
+  for (const c of ok.caps) board[c] = EMPTY;
+  let nv = v;
+  if (!isKing(v)) {
+    const promoteNow = Math.floor(to / n) === promoRow(p, n)
+      || (state.rules.promotion === 'weiter' && ok.steps.some(s => Math.floor(s / n) === promoRow(p, n)));
+    if (promoteNow) nv = king(p);
+  }
+  board[to] = nv;
+
+  const quiet = ok.caps.length || !isKing(v) ? 0 : state.quiet + 1;
+  const rec = { player: p, from: ok.from, steps: ok.steps.slice(), caps: ok.caps.slice() };
+  return {
+    ...state,
+    board,
+    turn: 1 - p,
+    quiet,
+    moves: [...state.moves, rec],
+    last: { ...rec, promoted: nv !== v },
+  };
+}
+
+// ── Status ────────────────────────────────────────────────────────
+
+function countPieces(board) {
+  const c = [{ men: 0, kings: 0 }, { men: 0, kings: 0 }];
+  for (const v of board) if (v) c[owner(v)][isKing(v) ? 'kings' : 'men']++;
+  return c;
+}
+
+function status(state) {
+  const scores = countPieces(state.board).map(x => x.men + x.kings);
+  const lim = state.rules.drawAfter;
+  if (lim > 0 && state.quiet >= lim * 2) {
+    return { over: true, winner: null, scores, turn: null, reason: 'remis' };
+  }
+  if (normalMoves(state).length === 0) {
+    const reason = scores[state.turn] === 0 ? 'keine-steine' : 'blockiert';
+    return { over: true, winner: 1 - state.turn, scores, turn: null, reason };
+  }
+  return { over: false, winner: null, scores, turn: state.turn, reason: null };
+}
+
+/** Dame hat keine versteckten Infos: die Sicht ist eine Kopie plus "me". */
+function view(state, playerIndex) {
+  return {
+    ...state,
+    board: state.board.slice(),
+    moves: state.moves.slice(),
+    me: playerIndex,
+  };
+}
+
+/** Feld aus Notation (z. B. "a1" unten links aus Sicht von Blau) – für Tests. */
+function sq(n, name) {
+  const c = name.charCodeAt(0) - 97;
+  const r = n - parseInt(name.slice(1), 10);
+  return r * n + c;
+}
+
+return Object.freeze({ EMPTY, owner, isKing, rowsOf, createGame, normalMoves, legalMovesFull, legalMoves, applyMove, applyFull, countPieces, status, view, sq });
+})();
+
+// ═══ games/dame/ai.js ═══
+const __m_games_dame_ai = (() => {
+// ── Dame: Computergegner ──────────────────────────────────────────
+// Bekommt nur die Sicht (view). Alpha-Beta-Suche mit Schlag-Verlängerung
+// (rechnet Schlagfolgen am Suchende zu Ende, damit er keine Steine einstellt).
+// Stufen: leicht = 2 Halbzüge mit viel Streuung und gelegentlichem Zufallszug,
+//         mittel = 4 Halbzüge, schwer = iterative Vertiefung mit Knotenbudget.
+// Das Budget zählt Knoten statt Zeit, damit gleiche Seeds gleiche Züge ergeben.
+
+const { normalMoves, applyFull, owner, isKing } = __m_games_dame_engine;
+const { makeRng } = __m_core_rng;
+
+const WIN = 100000;
+
+function movesOf(st) {
+  const m = normalMoves(st);
+  // Schläge zuerst (bessere Schnitte), längere zuerst
+  return m.sort((a, b) => b.caps.length - a.caps.length);
+}
+
+/** Bewertung aus Sicht von Spieler 0. */
+function evaluate(st) {
+  const { board, n, rules } = st;
+  const kingVal = rules.kingFlying ? 320 : 190;
+  let s = 0;
+  for (let i = 0; i < board.length; i++) {
+    const v = board[i];
+    if (!v) continue;
+    const p = owner(v);
+    const sign = p === 0 ? 1 : -1;
+    const r = Math.floor(i / n), c = i % n;
+    if (isKing(v)) {
+      s += sign * kingVal;
+      // Damen auf der langen Diagonale und in der Mitte sind stärker
+      if (r === c || r + c === n - 1) s += sign * 8;
+    } else {
+      const adv = p === 0 ? n - 1 - r : r;          // 0 auf der eigenen Grundlinie
+      s += sign * (100 + adv * 4 + (adv >= n - 3 ? 6 : 0));
+      if (adv === 0) s += sign * 6;                   // Grundlinie halten
+      if (c === 0 || c === n - 1) s -= sign * 3;      // Rand ist schwächer
+      else if (c >= 2 && c <= n - 3) s += sign * 3;
+    }
+  }
+  return s;
+}
+
+function search(st, depth, alpha, beta, me, ctx, ply) {
+  ctx.nodes++;
+  const lim = st.rules.drawAfter;
+  if (lim > 0 && st.quiet >= lim * 2) return 0;
+  const moves = movesOf(st);
+  if (!moves.length) return st.turn === me ? -WIN + ply : WIN - ply;
+
+  const capturing = moves.some(m => m.caps.length);
+  let list = moves;
+  if (depth <= 0) {
+    const e = evaluate(st) * (me === 0 ? 1 : -1);
+    // Schlag-Verlängerung: nur wenn geschlagen werden muss oder kann
+    if (!capturing || depth < -6) return e;
+    if (st.rules.mustCapture) list = moves.filter(m => m.caps.length);
+    else {
+      // freiwillig: Stillstand ist erlaubt, also nur Schläge prüfen, die etwas bringen
+      list = moves.filter(m => m.caps.length);
+      if (st.turn === me) { if (e >= beta) return e; alpha = Math.max(alpha, e); }
+      else { if (e <= alpha) return e; beta = Math.min(beta, e); }
+    }
+  }
+  if (ctx.nodes > ctx.budget) ctx.out = true;
+
+  if (st.turn === me) {
+    let best = -Infinity;
+    for (const m of list) {
+      const v = search(applyFull(st, m), depth - 1, alpha, beta, me, ctx, ply + 1);
+      if (v > best) best = v;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta || ctx.out) break;
+    }
+    return best;
+  }
+  let best = Infinity;
+  for (const m of list) {
+    const v = search(applyFull(st, m), depth - 1, alpha, beta, me, ctx, ply + 1);
+    if (v < best) best = v;
+    if (best < beta) beta = best;
+    if (alpha >= beta || ctx.out) break;
+  }
+  return best;
+}
+
+/** Bewertet alle Züge auf gegebener Tiefe. Liefert [{ move, v }] oder null bei Budget-Abbruch. */
+// prune = true: nur der beste Wert ist exakt, schlechtere Züge sind obere Schranken (schneller).
+function scoreRoot(st, moves, depth, ctx, prune = false) {
+  const me = st.turn;
+  const out = [];
+  let bestSoFar = -Infinity;
+  for (const m of moves) {
+    const alpha = prune ? bestSoFar - 1 : -Infinity;
+    const v = search(applyFull(st, m), depth - 1, alpha, Infinity, me, ctx, 1);
+    if (v > bestSoFar) bestSoFar = v;
+    if (ctx.out) return null;
+    out.push({ move: m, v });
+  }
+  return out;
+}
+
+const toPublic = m => ({ from: m.from, steps: m.steps.slice() });
+
+function chooseMove(view, rules, level = 'mittel', rng = makeRng(view.moves.length + 1)) {
+  const st = view;
+  const moves = movesOf(st);
+  if (!moves.length) return null;
+  if (moves.length === 1) return toPublic(moves[0]);
+
+  if (level === 'leicht') {
+    if (rng.next() < 0.3) return toPublic(rng.pick(moves));
+    const sc = scoreRoot(st, moves, 2, { nodes: 0, budget: Infinity, out: false });
+    // große Streuung: leicht übersieht gerne mal etwas
+    const noisy = sc.map(x => ({ move: x.move, v: x.v + (rng.next() - 0.5) * 160 }));
+    noisy.sort((a, b) => b.v - a.v);
+    return toPublic(noisy[0].move);
+  }
+
+  if (level === 'mittel') {
+    const sc = scoreRoot(st, moves, 4, { nodes: 0, budget: Infinity, out: false });
+    const best = Math.max(...sc.map(x => x.v));
+    return toPublic(rng.pick(sc.filter(x => x.v >= best - 15).map(x => x.move)));
+  }
+
+  // schwer: iterative Vertiefung, letzte vollständige Tiefe zählt
+  const budget = st.n === 10 ? 60000 : 90000;
+  const ctx = { nodes: 0, budget, out: false };
+  let sc = scoreRoot(st, moves, 2, { nodes: 0, budget: Infinity, out: false });
+  let ordered = moves;
+  for (let d = 3; d <= 14; d++) {
+    ordered = sc.slice().sort((a, b) => b.v - a.v).map(x => x.move);
+    const next = scoreRoot(st, ordered, d, ctx, true);
+    if (!next) break;
+    sc = next;
+    if (Math.abs(Math.max(...sc.map(x => x.v))) > WIN / 2) break;   // Matt gefunden
+  }
+  const best = Math.max(...sc.map(x => x.v));
+  return toPublic(rng.pick(sc.filter(x => x.v === best).map(x => x.move)));
+}
+
+return Object.freeze({ chooseMove });
+})();
+
+// ═══ games/dame/ui.js ═══
+const __m_games_dame_ui = (() => {
+// ── Dame: Darstellung und Eingabe ─────────────────────────────────
+// api.state(), api.status(), api.canPlay(), api.play(move) wie bei Tic-Tac-Toe.
+// Bedienung: eigenen Stein antippen, dann Zielfeld. Bei Mehrfachschlag reicht
+// das Endfeld, wenn der Weg eindeutig ist, sonst Landung für Landung tippen.
+
+const { legalMovesFull, owner, isKing } = __m_games_dame_engine;
+
+const SIDE = ['Blau', 'Rosa'];
+const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-9.5-4.6 4L12 5l-2.8 7.5-4.6-4z"/></svg>';
+
+function el(tag, cls) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  return e;
+}
+
+function mount(root, api) {
+  const wrap = el('div', 'dame-wrap');
+  const board = el('div', 'dame');
+  const info = el('div', 'dame-info');
+  const hint = el('p', 'dame-hint');
+  wrap.append(info, board, hint);
+  root.append(wrap);
+
+  let n = 0;
+  let cells = [];
+  let flipped = false;
+  let sel = null;        // gewähltes Startfeld
+  let partial = [];      // bisher getippte Landefelder
+  let shownBoard = null;
+
+  function build(st) {
+    n = st.n;
+    const ps = st.players || [];
+    flipped = !!(ps[1] && ps[1].type === 'human' && ps[0] && ps[0].type !== 'human');
+    board.replaceChildren();
+    board.style.setProperty('--n', String(n));
+    cells = [];
+    for (let vr = 0; vr < n; vr++) {
+      for (let vc = 0; vc < n; vc++) {
+        const r = flipped ? n - 1 - vr : vr;
+        const c = flipped ? n - 1 - vc : vc;
+        const i = r * n + c;
+        if ((r + c) % 2 === 0) {
+          board.append(el('div', 'sq light'));
+          continue;
+        }
+        const b = el('button', 'sq dark');
+        b.type = 'button';
+        b.dataset.sq = String(i);
+        b.addEventListener('click', () => tap(i));
+        cells[i] = b;
+        board.append(b);
+      }
+    }
+    shownBoard = null;
+  }
+
+  const moves = () => (api.canPlay() ? legalMovesFull(api.state()) : []);
+  const candidates = all => all.filter(m => m.from === sel
+    && partial.every((s, k) => m.steps[k] === s));
+
+  function reset() { sel = null; partial = []; }
+
+  function tap(i) {
+    if (!api.canPlay()) return;
+    const st = api.state();
+    const all = moves();
+
+    if (sel !== null) {
+      const cand = candidates(all);
+      const next = cand.filter(m => m.steps[partial.length] === i);
+      if (next.length) {
+        partial = [...partial, i];
+        const done = next.find(m => m.steps.length === partial.length);
+        if (done) { const mv = { from: sel, steps: partial.slice() }; reset(); api.play(mv); return; }
+        update();
+        return;
+      }
+      const fin = cand.filter(m => m.steps[m.steps.length - 1] === i);
+      if (fin.length === 1) { const mv = { from: sel, steps: fin[0].steps.slice() }; reset(); api.play(mv); return; }
+      if (fin.length > 1) {
+        hint.textContent = 'Mehrere Wege führen dorthin. Tippe die Landefelder einzeln an.';
+        return;
+      }
+    }
+    if (owner(st.board[i]) === st.turn && all.some(m => m.from === i)) {
+      sel = sel === i && !partial.length ? null : i;
+      partial = [];
+    } else {
+      reset();
+    }
+    update();
+  }
+
+  function update() {
+    const st = api.state();
+    const s = api.status();
+    if (st.n !== n || !cells.length) build(st);
+    const all = moves();
+    if (sel !== null && !all.some(m => m.from === sel)) reset();
+    const cand = sel !== null ? candidates(all) : [];
+    const nextSteps = new Set(cand.map(m => m.steps[partial.length]));
+    const finals = new Set(cand.map(m => m.steps[m.steps.length - 1]));
+    const movable = new Set(all.map(m => m.from));
+    const mustCapture = all.some(m => m.caps.length) && st.rules.mustCapture;
+    const last = st.last;
+    const lastSqs = new Set(last ? [last.from, ...last.steps] : []);
+    const lastCaps = new Set(last && last.caps ? last.caps : []);
+    const selCaps = new Set(cand.filter(m => partial.length).flatMap(m => m.caps.slice(0, partial.length)));
+
+    cells.forEach((b, i) => {
+      if (!b) return;
+      const v = st.board[i];
+      if (!shownBoard || shownBoard[i] !== v) {
+        b.replaceChildren();
+        if (v) {
+          const pc = el('span', `pc p${owner(v)}${isKing(v) ? ' king' : ''}`);
+          if (isKing(v)) pc.innerHTML = CROWN;
+          b.append(pc);
+        }
+      }
+      const pos = partial.length ? partial[partial.length - 1] : sel;
+      b.classList.toggle('sel', i === sel);
+      b.classList.toggle('path', partial.includes(i));
+      b.classList.toggle('ghost', i === pos && partial.length > 0);
+      b.classList.toggle('target', nextSteps.has(i));
+      b.classList.toggle('final', finals.has(i) && !nextSteps.has(i));
+      b.classList.toggle('can', sel === null && movable.has(i) && mustCapture);
+      b.classList.toggle('last', lastSqs.has(i));
+      b.classList.toggle('lastcap', lastCaps.has(i) && !v);
+      b.classList.toggle('doomed', selCaps.has(i));
+      b.disabled = !api.canPlay();
+      const who = v ? `${SIDE[owner(v)]}${isKing(v) ? ' Dame' : ''}` : 'leer';
+      b.setAttribute('aria-label', `Feld ${String.fromCharCode(97 + (i % n))}${n - Math.floor(i / n)}: ${who}`);
+    });
+    shownBoard = st.board.slice();
+
+    const sc = s.scores || [0, 0];
+    info.innerHTML = '';
+    for (const p of [0, 1]) {
+      const t = el('span', `cnt p${p}`);
+      t.textContent = `${SIDE[p]} ${sc[p]}`;
+      info.append(t);
+    }
+
+    let h = '';
+    if (api.canPlay()) {
+      if (sel !== null && partial.length) h = 'Weiter schlagen: tippe das nächste Landefeld an.';
+      else if (mustCapture) h = 'Schlagpflicht: einer der markierten Steine muss schlagen.';
+    } else if (s.over && s.reason === 'blockiert') h = 'Keine Züge mehr möglich.';
+    else if (s.over && s.reason === 'remis') h = 'Zu lange nur Damenzüge ohne Schlagen.';
+    hint.textContent = h;
+  }
+
+  update();
+  return { update, destroy() { wrap.remove(); } };
+}
+
+return Object.freeze({ mount });
+})();
+
+// ═══ games/dame/index.js ═══
+const __m_games_dame_index = (() => {
+// ── Dame: Einhängen ins Menü ──────────────────────────────────────
+const rules = __m_games_dame_rules;
+const engine = __m_games_dame_engine;
+const ai = __m_games_dame_ai;
+const ui = __m_games_dame_ui;
+
+const game = {
+  id: 'dame',
+  title: 'Dame',
+  short: 'Schlagen und Dame werden',
+  sides: ['Blau', 'Rosa'],
+  rules,
+  engine,
+  ai,
+  ui,
+};
+
+return Object.freeze({ game });
+})();
+
 // ═══ games/tictactoe/rules.js ═══
 const __m_games_tictactoe_rules = (() => {
 // ── Tic-Tac-Toe: Regeloptionen ────────────────────────────────────
@@ -1537,12 +2251,12 @@ return Object.freeze({ game });
 const __m_games_index = (() => {
 // ── Spiele-Verzeichnis ────────────────────────────────────────────
 // Neue Spiele hier eintragen. Geplante Spiele erscheinen im Menü als "kommt bald".
+const { game: dame } = __m_games_dame_index;
 const { game: tictactoe } = __m_games_tictactoe_index;
 
-const GAMES = [tictactoe];
+const GAMES = [dame, tictactoe];
 
 const PLANNED = [
-  { title: 'Dame', short: 'Brettspiel' },
   { title: 'Mühle', short: 'Brettspiel' },
   { title: 'Mensch ärgere dich nicht', short: 'Würfeln und rauswerfen' },
   { title: 'Schach', short: 'Brettspiel' },

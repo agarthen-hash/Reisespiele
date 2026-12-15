@@ -2,9 +2,18 @@
 // Einzige Quelle für die Versionsnummer. tools/build.js liest VERSION von hier
 // und schreibt sie in Dateinamen, <title>, Manifest und Service-Worker-Cache.
 
-export const VERSION = '0.01';
+export const VERSION = '0.02';
 
 export const CHANGELOG = [
+  {
+    version: '0.02',
+    datum: '15.12.2026',
+    punkte: [
+      'Neues Spiel: Dame auf 8 × 8 oder 10 × 10, Computergegner in drei Stufen',
+      'Regeln einstellbar: Rückwärtsschlagen, fliegende Dame, Schlagzwang, Mehrheitsschlag, Grundlinie, Remis',
+      'Presets: Offiziell, Hausregeln, International 10 × 10, Einfach (für Kinder)',
+    ],
+  },
   {
     version: '0.01',
     datum: '13.12.2026',
