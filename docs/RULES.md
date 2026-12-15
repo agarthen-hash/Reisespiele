@@ -70,15 +70,14 @@ Wer am Zug ist und nicht ziehen kann (keine Steine oder blockiert), verliert.
 | `boardSize` | 8/10 | 8 | 10 = internationale Variante, 4 statt 3 Reihen Steine |
 | `menCaptureBackward` | bool | true | einfache Steine dürfen rückwärts schlagen (ziehen nur vorwärts) |
 | `kingFlying` | bool | true | Dame zieht und schlägt über beliebig viele freie Felder, landet beliebig weit dahinter |
-| `capture` | `pflicht`/`pusten`/`frei` | `pflicht` | Pusten: wer einen möglichen Schlag auslässt, dem darf der Gegner vor seinem Zug einen der Steine wegnehmen, die hätten schlagen können (freiwillig, verfällt sonst) |
-| `majorityCapture` | bool | false | nur bei `pflicht`: Schlag mit den meisten Steinen ist Pflicht (international true) |
+| `mustCapture` | bool | true | Schlagzwang; aus = Schlagen freiwillig. Pusten gibt es bewusst nicht (Adrian, 15.12.) |
+| `majorityCapture` | bool | false | nur bei Schlagzwang: Schlag mit den meisten Steinen ist Pflicht (international true) |
 | `promotion` | `durch`/`weiter`/`stopp` | `durch` | Stein erreicht beim Schlagen die Grundlinie: `durch` = schlägt als Stein weiter, Dame nur wenn er dort stehen bleibt (international); `weiter` = wird sofort Dame und schlägt als Dame weiter (russisch); `stopp` = wird Dame, Zug endet (englisch) |
 | `drawAfter` | 0–50 | 25 | Remis nach so vielen Zügen je Seite nur mit Damen und ohne Schlagen, 0 = nie |
 | `firstPlayer` | `white`/`black` | `white` | `white` = Blau beginnt |
 
-Presets: **Offiziell**, **International 10 × 10** (`boardSize: 10`, `majorityCapture: true`),
+Presets: **Offiziell**, **Hausregeln** (wie Adrians Familie spielt: einfache Steine schlagen nicht rückwärts, sonst wie Offiziell), **International 10 × 10** (`boardSize: 10`, `majorityCapture: true`),
 **Einfach (für Kinder)** (kein Rückwärtsschlagen, Dame nur ein Feld, Schlagen freiwillig, Zug endet auf der Grundlinie).
-**Hausregeln** folgt, sobald Adrian die Familienregeln beschrieben hat **[klären]**.
 
 Annahme: `promotion: durch` als deutsche Regel übernommen von der internationalen Variante, Quelle nicht eindeutig.
 

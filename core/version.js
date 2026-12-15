@@ -10,8 +10,8 @@ export const CHANGELOG = [
     datum: '15.12.2026',
     punkte: [
       'Neues Spiel: Dame auf 8 × 8 oder 10 × 10, Computergegner in drei Stufen',
-      'Regeln einstellbar: Rückwärtsschlagen, fliegende Dame, Schlagpflicht oder Pusten, Mehrheitsschlag, Grundlinie, Remis',
-      'Presets: Offiziell, International 10 × 10, Einfach (für Kinder)',
+      'Regeln einstellbar: Rückwärtsschlagen, fliegende Dame, Schlagzwang, Mehrheitsschlag, Grundlinie, Remis',
+      'Presets: Offiziell, Hausregeln, International 10 × 10, Einfach (für Kinder)',
     ],
   },
   {

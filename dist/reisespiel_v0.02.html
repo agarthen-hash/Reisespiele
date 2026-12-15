@@ -327,7 +327,6 @@ textarea.field-input { min-height: 140px; padding: var(--sp-2) var(--sp-3); font
 .dame .dark.lastcap::after { content: ""; position: absolute; width: 44%; height: 44%; border-radius: 50%; background: none;
   border: 2px dashed var(--text-2); opacity: .7; }
 .dame .dark.can .pc { box-shadow: 0 0 0 3px var(--accent); }
-.dame .dark.huff .pc { box-shadow: 0 0 0 3px var(--st-orange); animation: pulse 1s ease-in-out infinite alternate; }
 .dame .dark.doomed .pc { opacity: .35; }
 .dame .pc {
   width: 76%; height: 76%; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -337,7 +336,6 @@ textarea.field-input { min-height: 140px; padding: var(--sp-2) var(--sp-3); font
 .dame .pc.king { box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.55); }
 .dame .pc svg { width: 58%; height: 58%; fill: rgba(0,0,0,.55); }
 .dame-hint { min-height: 2.6em; margin-top: var(--sp-3); text-align: center; font-size: var(--fs-sm); color: var(--text-2); }
-@keyframes pulse { to { box-shadow: 0 0 0 6px var(--st-orange); } }
 
 </style>
 </head>
@@ -361,8 +359,8 @@ const CHANGELOG = [
     datum: '15.12.2026',
     punkte: [
       'Neues Spiel: Dame auf 8 × 8 oder 10 × 10, Computergegner in drei Stufen',
-      'Regeln einstellbar: Rückwärtsschlagen, fliegende Dame, Schlagpflicht oder Pusten, Mehrheitsschlag, Grundlinie, Remis',
-      'Presets: Offiziell, International 10 × 10, Einfach (für Kinder)',
+      'Regeln einstellbar: Rückwärtsschlagen, fliegende Dame, Schlagzwang, Mehrheitsschlag, Grundlinie, Remis',
+      'Presets: Offiziell, Hausregeln, International 10 × 10, Einfach (für Kinder)',
     ],
   },
   {
@@ -1320,16 +1318,11 @@ const schema = [
     hint: 'Die Dame zieht und schlägt über beliebig viele freie Felder. Aus: nur ein Feld weit.',
   },
   {
-    key: 'capture',
-    label: 'Schlagen',
-    type: 'choice',
-    default: 'pflicht',
-    options: [
-      { value: 'pflicht', label: 'Pflicht' },
-      { value: 'pusten', label: 'Pusten' },
-      { value: 'frei', label: 'Freiwillig' },
-    ],
-    hint: 'Pusten: Wer nicht schlägt, obwohl er könnte, dem darf der Gegner den Stein wegnehmen.',
+    key: 'mustCapture',
+    label: 'Schlagzwang',
+    type: 'bool',
+    default: true,
+    hint: 'Wer schlagen kann, muss schlagen. Aus: Schlagen ist freiwillig.',
   },
   {
     key: 'majorityCapture',
@@ -1337,7 +1330,7 @@ const schema = [
     type: 'bool',
     default: false,
     hint: 'Man muss den Schlag wählen, der die meisten Steine nimmt.',
-    showIf: { key: 'capture', equals: 'pflicht' },
+    showIf: { key: 'mustCapture', equals: true },
   },
   {
     key: 'promotion',
@@ -1376,6 +1369,11 @@ const schema = [
 const presets = [
   { id: 'offiziell', name: 'Offiziell', rules: {} },
   {
+    id: 'hausregeln',
+    name: 'Hausregeln',
+    rules: { menCaptureBackward: false },
+  },
+  {
     id: 'international',
     name: 'International 10 × 10',
     rules: { boardSize: 10, majorityCapture: true },
@@ -1383,7 +1381,7 @@ const presets = [
   {
     id: 'einfach',
     name: 'Einfach (für Kinder)',
-    rules: { menCaptureBackward: false, kingFlying: false, capture: 'frei', promotion: 'stopp' },
+    rules: { menCaptureBackward: false, kingFlying: false, mustCapture: false, promotion: 'stopp' },
   },
 ];
 
@@ -1397,12 +1395,10 @@ const __m_games_dame_engine = (() => {
 // Spieler 1 = Rosa (oben, zieht nach unten). Gespielt wird auf den dunklen
 // Feldern: Feld i = Zeile * n + Spalte, Zeile 0 oben, dunkel wenn (Zeile + Spalte) ungerade.
 //
-// Zustand: { rules, players, n, board[n*n], turn, quiet, huffable, moves[], last }
+// Zustand: { rules, players, n, board[n*n], turn, quiet, moves[], last }
 //   board: 0 leer, 1 Stein Blau, 2 Dame Blau, 3 Stein Rosa, 4 Dame Rosa
 //   quiet: Halbzüge in Folge nur mit Damen und ohne Schlagen (für Remis)
-//   huffable: Felder, die der Spieler am Zug wegpusten darf (nur bei capture = 'pusten')
 // Zug: { from, steps: [Landefeld, ...] }   (bei Mehrfachschlag jede Landung)
-//      { huff: Feld }                       (Pusten, danach bleibt derselbe Spieler am Zug)
 
 const EMPTY = 0;
 const DIRS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
@@ -1432,7 +1428,6 @@ function createGame(rules, players, seed) {
     board,
     turn: rules.firstPlayer === 'black' ? 1 : 0,
     quiet: 0,
-    huffable: [],
     moves: [],
     last: null,
   };
@@ -1520,12 +1515,11 @@ function allCaptures(st, p = st.turn) {
   return out;
 }
 
-/** Normale Züge (ohne Pusten) nach Regeln, mit Schlagliste. */
+/** Legale Züge nach Regeln, mit Schlagliste. */
 function normalMoves(st) {
   const p = st.turn;
   const caps = allCaptures(st);
-  const mode = st.rules.capture;
-  if (caps.length && mode === 'pflicht') {
+  if (caps.length && st.rules.mustCapture) {
     if (!st.rules.majorityCapture) return caps;
     const max = Math.max(...caps.map(m => m.caps.length));
     return caps.filter(m => m.caps.length === max);
@@ -1540,19 +1534,17 @@ const strip = m => ({ from: m.from, steps: m.steps.slice() });
 /** Legale Züge inkl. Schlagliste (für UI und KI). */
 function legalMovesFull(state) {
   if (status(state).over) return [];
-  const huffs = state.huffable.map(sq => ({ huff: sq }));
-  return [...huffs, ...normalMoves(state)];
+  return normalMoves(state);
 }
 
 function legalMoves(state) {
-  return legalMovesFull(state).map(m => ('huff' in m ? { huff: m.huff } : strip(m)));
+  return legalMovesFull(state).map(strip);
 }
 
 // ── Zug ausführen ─────────────────────────────────────────────────
 
 function sameMove(a, b) {
-  if ('huff' in a || 'huff' in b) return a.huff === b.huff && ('huff' in a) && ('huff' in b);
-  return a.from === b.from && a.steps.length === b.steps.length && a.steps.every((s, i) => s === b.steps[i]);
+  return Array.isArray(b.steps) && a.from === b.from && a.steps.length === b.steps.length && a.steps.every((s, i) => s === b.steps[i]);
 }
 
 function applyMove(state, move) {
@@ -1566,25 +1558,6 @@ function applyFull(state, ok) {
   const p = state.turn;
   const n = state.n;
   const board = state.board.slice();
-
-  if ('huff' in ok) {
-    board[ok.huff] = EMPTY;
-    return {
-      ...state,
-      board,
-      huffable: [],
-      quiet: 0,
-      moves: [...state.moves, { player: p, huff: ok.huff }],
-      last: { player: p, huff: ok.huff },
-    };
-  }
-
-  // Pusten: wer hätte schlagen können? (vor dem Zug ermitteln)
-  let huffable = [];
-  if (state.rules.capture === 'pusten' && !ok.caps.length) {
-    const could = [...new Set(allCaptures(state).map(m => m.from))];
-    huffable = could.map(sq => (sq === ok.from ? ok.steps[ok.steps.length - 1] : sq));
-  }
 
   const v = board[ok.from];
   const to = ok.steps[ok.steps.length - 1];
@@ -1605,7 +1578,6 @@ function applyFull(state, ok) {
     board,
     turn: 1 - p,
     quiet,
-    huffable,
     moves: [...state.moves, rec],
     last: { ...rec, promoted: nv !== v },
   };
@@ -1637,7 +1609,6 @@ function view(state, playerIndex) {
   return {
     ...state,
     board: state.board.slice(),
-    huffable: state.huffable.slice(),
     moves: state.moves.slice(),
     me: playerIndex,
   };
@@ -1669,11 +1640,8 @@ const WIN = 100000;
 
 function movesOf(st) {
   const m = normalMoves(st);
-  if (!m.length) return m;
-  const huffs = st.huffable.map(sq => ({ huff: sq, caps: [] }));
   // Schläge zuerst (bessere Schnitte), längere zuerst
-  m.sort((a, b) => b.caps.length - a.caps.length);
-  return [...huffs, ...m];
+  return m.sort((a, b) => b.caps.length - a.caps.length);
 }
 
 /** Bewertung aus Sicht von Spieler 0. */
@@ -1715,7 +1683,7 @@ function search(st, depth, alpha, beta, me, ctx, ply) {
     const e = evaluate(st) * (me === 0 ? 1 : -1);
     // Schlag-Verlängerung: nur wenn geschlagen werden muss oder kann
     if (!capturing || depth < -6) return e;
-    if (st.rules.capture === 'pflicht') list = moves.filter(m => m.caps.length);
+    if (st.rules.mustCapture) list = moves.filter(m => m.caps.length);
     else {
       // freiwillig: Stillstand ist erlaubt, also nur Schläge prüfen, die etwas bringen
       list = moves.filter(m => m.caps.length);
@@ -1761,7 +1729,7 @@ function scoreRoot(st, moves, depth, ctx, prune = false) {
   return out;
 }
 
-const toPublic = m => ('huff' in m ? { huff: m.huff } : { from: m.from, steps: m.steps.slice() });
+const toPublic = m => ({ from: m.from, steps: m.steps.slice() });
 
 function chooseMove(view, rules, level = 'mittel', rng = makeRng(view.moves.length + 1)) {
   const st = view;
@@ -1864,7 +1832,7 @@ function mount(root, api) {
   }
 
   const moves = () => (api.canPlay() ? legalMovesFull(api.state()) : []);
-  const candidates = all => all.filter(m => 'from' in m && m.from === sel
+  const candidates = all => all.filter(m => m.from === sel
     && partial.every((s, k) => m.steps[k] === s));
 
   function reset() { sel = null; partial = []; }
@@ -1873,9 +1841,6 @@ function mount(root, api) {
     if (!api.canPlay()) return;
     const st = api.state();
     const all = moves();
-
-    const huff = all.find(m => m.huff === i);
-    if (huff) { reset(); api.play({ huff: i }); return; }
 
     if (sel !== null) {
       const cand = candidates(all);
@@ -1912,11 +1877,10 @@ function mount(root, api) {
     const cand = sel !== null ? candidates(all) : [];
     const nextSteps = new Set(cand.map(m => m.steps[partial.length]));
     const finals = new Set(cand.map(m => m.steps[m.steps.length - 1]));
-    const movable = new Set(all.filter(m => 'from' in m).map(m => m.from));
-    const huffs = new Set(all.filter(m => 'huff' in m).map(m => m.huff));
-    const mustCapture = all.some(m => m.caps && m.caps.length) && st.rules.capture === 'pflicht';
+    const movable = new Set(all.map(m => m.from));
+    const mustCapture = all.some(m => m.caps.length) && st.rules.mustCapture;
     const last = st.last;
-    const lastSqs = new Set(last && !('huff' in last) ? [last.from, ...last.steps] : []);
+    const lastSqs = new Set(last ? [last.from, ...last.steps] : []);
     const lastCaps = new Set(last && last.caps ? last.caps : []);
     const selCaps = new Set(cand.filter(m => partial.length).flatMap(m => m.caps.slice(0, partial.length)));
 
@@ -1937,8 +1901,7 @@ function mount(root, api) {
       b.classList.toggle('ghost', i === pos && partial.length > 0);
       b.classList.toggle('target', nextSteps.has(i));
       b.classList.toggle('final', finals.has(i) && !nextSteps.has(i));
-      b.classList.toggle('can', sel === null && movable.has(i) && (mustCapture || huffs.size > 0));
-      b.classList.toggle('huff', huffs.has(i));
+      b.classList.toggle('can', sel === null && movable.has(i) && mustCapture);
       b.classList.toggle('last', lastSqs.has(i));
       b.classList.toggle('lastcap', lastCaps.has(i) && !v);
       b.classList.toggle('doomed', selCaps.has(i));
@@ -1958,12 +1921,10 @@ function mount(root, api) {
 
     let h = '';
     if (api.canPlay()) {
-      if (huffs.size) h = 'Pusten erlaubt: tippe den markierten Stein an, um ihn wegzunehmen. Oder zieh einfach.';
-      else if (sel !== null && partial.length) h = 'Weiter schlagen: tippe das nächste Landefeld an.';
+      if (sel !== null && partial.length) h = 'Weiter schlagen: tippe das nächste Landefeld an.';
       else if (mustCapture) h = 'Schlagpflicht: einer der markierten Steine muss schlagen.';
     } else if (s.over && s.reason === 'blockiert') h = 'Keine Züge mehr möglich.';
     else if (s.over && s.reason === 'remis') h = 'Zu lange nur Damenzüge ohne Schlagen.';
-    if (last && 'huff' in last && !h) h = `${SIDE[last.player]} hat einen Stein weggepustet.`;
     hint.textContent = h;
   }
 

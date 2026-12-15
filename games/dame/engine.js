@@ -3,12 +3,10 @@
 // Spieler 1 = Rosa (oben, zieht nach unten). Gespielt wird auf den dunklen
 // Feldern: Feld i = Zeile * n + Spalte, Zeile 0 oben, dunkel wenn (Zeile + Spalte) ungerade.
 //
-// Zustand: { rules, players, n, board[n*n], turn, quiet, huffable, moves[], last }
+// Zustand: { rules, players, n, board[n*n], turn, quiet, moves[], last }
 //   board: 0 leer, 1 Stein Blau, 2 Dame Blau, 3 Stein Rosa, 4 Dame Rosa
 //   quiet: Halbzüge in Folge nur mit Damen und ohne Schlagen (für Remis)
-//   huffable: Felder, die der Spieler am Zug wegpusten darf (nur bei capture = 'pusten')
 // Zug: { from, steps: [Landefeld, ...] }   (bei Mehrfachschlag jede Landung)
-//      { huff: Feld }                       (Pusten, danach bleibt derselbe Spieler am Zug)
 
 export const EMPTY = 0;
 const DIRS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
@@ -38,7 +36,6 @@ export function createGame(rules, players, seed) {
     board,
     turn: rules.firstPlayer === 'black' ? 1 : 0,
     quiet: 0,
-    huffable: [],
     moves: [],
     last: null,
   };
@@ -126,12 +123,11 @@ function allCaptures(st, p = st.turn) {
   return out;
 }
 
-/** Normale Züge (ohne Pusten) nach Regeln, mit Schlagliste. */
+/** Legale Züge nach Regeln, mit Schlagliste. */
 export function normalMoves(st) {
   const p = st.turn;
   const caps = allCaptures(st);
-  const mode = st.rules.capture;
-  if (caps.length && mode === 'pflicht') {
+  if (caps.length && st.rules.mustCapture) {
     if (!st.rules.majorityCapture) return caps;
     const max = Math.max(...caps.map(m => m.caps.length));
     return caps.filter(m => m.caps.length === max);
@@ -146,19 +142,17 @@ const strip = m => ({ from: m.from, steps: m.steps.slice() });
 /** Legale Züge inkl. Schlagliste (für UI und KI). */
 export function legalMovesFull(state) {
   if (status(state).over) return [];
-  const huffs = state.huffable.map(sq => ({ huff: sq }));
-  return [...huffs, ...normalMoves(state)];
+  return normalMoves(state);
 }
 
 export function legalMoves(state) {
-  return legalMovesFull(state).map(m => ('huff' in m ? { huff: m.huff } : strip(m)));
+  return legalMovesFull(state).map(strip);
 }
 
 // ── Zug ausführen ─────────────────────────────────────────────────
 
 function sameMove(a, b) {
-  if ('huff' in a || 'huff' in b) return a.huff === b.huff && ('huff' in a) && ('huff' in b);
-  return a.from === b.from && a.steps.length === b.steps.length && a.steps.every((s, i) => s === b.steps[i]);
+  return Array.isArray(b.steps) && a.from === b.from && a.steps.length === b.steps.length && a.steps.every((s, i) => s === b.steps[i]);
 }
 
 export function applyMove(state, move) {
@@ -172,25 +166,6 @@ export function applyFull(state, ok) {
   const p = state.turn;
   const n = state.n;
   const board = state.board.slice();
-
-  if ('huff' in ok) {
-    board[ok.huff] = EMPTY;
-    return {
-      ...state,
-      board,
-      huffable: [],
-      quiet: 0,
-      moves: [...state.moves, { player: p, huff: ok.huff }],
-      last: { player: p, huff: ok.huff },
-    };
-  }
-
-  // Pusten: wer hätte schlagen können? (vor dem Zug ermitteln)
-  let huffable = [];
-  if (state.rules.capture === 'pusten' && !ok.caps.length) {
-    const could = [...new Set(allCaptures(state).map(m => m.from))];
-    huffable = could.map(sq => (sq === ok.from ? ok.steps[ok.steps.length - 1] : sq));
-  }
 
   const v = board[ok.from];
   const to = ok.steps[ok.steps.length - 1];
@@ -211,7 +186,6 @@ export function applyFull(state, ok) {
     board,
     turn: 1 - p,
     quiet,
-    huffable,
     moves: [...state.moves, rec],
     last: { ...rec, promoted: nv !== v },
   };
@@ -243,7 +217,6 @@ export function view(state, playerIndex) {
   return {
     ...state,
     board: state.board.slice(),
-    huffable: state.huffable.slice(),
     moves: state.moves.slice(),
     me: playerIndex,
   };

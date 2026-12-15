@@ -12,11 +12,8 @@ const WIN = 100000;
 
 function movesOf(st) {
   const m = normalMoves(st);
-  if (!m.length) return m;
-  const huffs = st.huffable.map(sq => ({ huff: sq, caps: [] }));
   // Schläge zuerst (bessere Schnitte), längere zuerst
-  m.sort((a, b) => b.caps.length - a.caps.length);
-  return [...huffs, ...m];
+  return m.sort((a, b) => b.caps.length - a.caps.length);
 }
 
 /** Bewertung aus Sicht von Spieler 0. */
@@ -58,7 +55,7 @@ function search(st, depth, alpha, beta, me, ctx, ply) {
     const e = evaluate(st) * (me === 0 ? 1 : -1);
     // Schlag-Verlängerung: nur wenn geschlagen werden muss oder kann
     if (!capturing || depth < -6) return e;
-    if (st.rules.capture === 'pflicht') list = moves.filter(m => m.caps.length);
+    if (st.rules.mustCapture) list = moves.filter(m => m.caps.length);
     else {
       // freiwillig: Stillstand ist erlaubt, also nur Schläge prüfen, die etwas bringen
       list = moves.filter(m => m.caps.length);
@@ -104,7 +101,7 @@ function scoreRoot(st, moves, depth, ctx, prune = false) {
   return out;
 }
 
-const toPublic = m => ('huff' in m ? { huff: m.huff } : { from: m.from, steps: m.steps.slice() });
+const toPublic = m => ({ from: m.from, steps: m.steps.slice() });
 
 export function chooseMove(view, rules, level = 'mittel', rng = makeRng(view.moves.length + 1)) {
   const st = view;

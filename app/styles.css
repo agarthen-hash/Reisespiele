@@ -313,7 +313,6 @@ textarea.field-input { min-height: 140px; padding: var(--sp-2) var(--sp-3); font
 .dame .dark.lastcap::after { content: ""; position: absolute; width: 44%; height: 44%; border-radius: 50%; background: none;
   border: 2px dashed var(--text-2); opacity: .7; }
 .dame .dark.can .pc { box-shadow: 0 0 0 3px var(--accent); }
-.dame .dark.huff .pc { box-shadow: 0 0 0 3px var(--st-orange); animation: pulse 1s ease-in-out infinite alternate; }
 .dame .dark.doomed .pc { opacity: .35; }
 .dame .pc {
   width: 76%; height: 76%; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -323,4 +322,3 @@ textarea.field-input { min-height: 140px; padding: var(--sp-2) var(--sp-3); font
 .dame .pc.king { box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.55); }
 .dame .pc svg { width: 58%; height: 58%; fill: rgba(0,0,0,.55); }
 .dame-hint { min-height: 2.6em; margin-top: var(--sp-3); text-align: center; font-size: var(--fs-sm); color: var(--text-2); }
-@keyframes pulse { to { box-shadow: 0 0 0 6px var(--st-orange); } }

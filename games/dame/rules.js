@@ -29,16 +29,11 @@ export const schema = [
     hint: 'Die Dame zieht und schlägt über beliebig viele freie Felder. Aus: nur ein Feld weit.',
   },
   {
-    key: 'capture',
-    label: 'Schlagen',
-    type: 'choice',
-    default: 'pflicht',
-    options: [
-      { value: 'pflicht', label: 'Pflicht' },
-      { value: 'pusten', label: 'Pusten' },
-      { value: 'frei', label: 'Freiwillig' },
-    ],
-    hint: 'Pusten: Wer nicht schlägt, obwohl er könnte, dem darf der Gegner den Stein wegnehmen.',
+    key: 'mustCapture',
+    label: 'Schlagzwang',
+    type: 'bool',
+    default: true,
+    hint: 'Wer schlagen kann, muss schlagen. Aus: Schlagen ist freiwillig.',
   },
   {
     key: 'majorityCapture',
@@ -46,7 +41,7 @@ export const schema = [
     type: 'bool',
     default: false,
     hint: 'Man muss den Schlag wählen, der die meisten Steine nimmt.',
-    showIf: { key: 'capture', equals: 'pflicht' },
+    showIf: { key: 'mustCapture', equals: true },
   },
   {
     key: 'promotion',
@@ -85,6 +80,11 @@ export const schema = [
 export const presets = [
   { id: 'offiziell', name: 'Offiziell', rules: {} },
   {
+    id: 'hausregeln',
+    name: 'Hausregeln',
+    rules: { menCaptureBackward: false },
+  },
+  {
     id: 'international',
     name: 'International 10 × 10',
     rules: { boardSize: 10, majorityCapture: true },
@@ -92,6 +92,6 @@ export const presets = [
   {
     id: 'einfach',
     name: 'Einfach (für Kinder)',
-    rules: { menCaptureBackward: false, kingFlying: false, capture: 'frei', promotion: 'stopp' },
+    rules: { menCaptureBackward: false, kingFlying: false, mustCapture: false, promotion: 'stopp' },
   },
 ];

@@ -140,29 +140,8 @@ test('Mehrheitsschlag', () => {
 });
 
 test('Freiwillig schlagen', () => {
-  const m = legalMoves(setup({ capture: 'frei' }, { c3: W, d4: B }));
+  const m = legalMoves(setup({ mustCapture: false }, { c3: W, d4: B }));
   assert.ok(has(m, mv('c3', 'e5')) && has(m, mv('c3', 'b4')));
-});
-
-test('Pusten: wer nicht schlägt, dem wird der Stein weggepustet', () => {
-  const s = setup({ capture: 'pusten' }, { c3: W, a1: W, d4: B, h8: B });
-  assert.ok(has(legalMoves(s), mv('a1', 'b2')));
-  const n = applyMove(s, mv('a1', 'b2'));            // Schlag verweigert
-  assert.deepEqual(n.huffable, [S('c3')]);
-  assert.ok(legalMoves(n).some(m => m.huff === S('c3')));
-  const h = applyMove(n, { huff: S('c3') });
-  assert.equal(h.board[S('c3')], EMPTY);
-  assert.equal(h.turn, 1, 'nach dem Pusten zieht Rosa normal weiter');
-  assert.equal(legalMoves(h).some(m => 'huff' in m), false);
-  // Pusten ist freiwillig: Rosa kann auch direkt ziehen, dann verfällt es
-  const z = applyMove(n, legalMoves(n).find(m => !('huff' in m)));
-  assert.deepEqual(z.huffable, []);
-});
-
-test('Pusten trifft den gezogenen Stein auf seinem neuen Feld', () => {
-  const s = setup({ capture: 'pusten' }, { c3: W, d4: B, h8: B });
-  const n = applyMove(s, mv('c3', 'b4'));
-  assert.deepEqual(n.huffable, [S('b4')]);
 });
 
 test('Blockiert verliert, Remis nach Damenzügen', () => {
@@ -205,12 +184,11 @@ test('KI zieht in allen Presets legal bis zum Ende', () => {
     const rules = { ...OFF, ...p.rules };
     selfPlay(rules, ['leicht', 'mittel'], 7);
   }
-  selfPlay({ ...OFF, capture: 'pusten' }, ['leicht', 'leicht'], 3);
 });
 
 test('KI nimmt einen freien Stein und stellt keinen ein', () => {
   // Rosa am Zug kann b4 gratis schlagen? Freiwillig-Modus, damit es eine echte Wahl ist.
-  const s = setup({ capture: 'frei' }, { c3: W, b4: B, h8: B, g1: W }, 0);
+  const s = setup({ mustCapture: false }, { c3: W, b4: B, h8: B, g1: W }, 0);
   for (const lv of ['mittel', 'schwer']) {
     assert.deepEqual(chooseMove(view(s, 0), s.rules, lv, makeRng(1)), mv('c3', 'a5'));
   }

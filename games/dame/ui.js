@@ -57,7 +57,7 @@ export function mount(root, api) {
   }
 
   const moves = () => (api.canPlay() ? legalMovesFull(api.state()) : []);
-  const candidates = all => all.filter(m => 'from' in m && m.from === sel
+  const candidates = all => all.filter(m => m.from === sel
     && partial.every((s, k) => m.steps[k] === s));
 
   function reset() { sel = null; partial = []; }
@@ -66,9 +66,6 @@ export function mount(root, api) {
     if (!api.canPlay()) return;
     const st = api.state();
     const all = moves();
-
-    const huff = all.find(m => m.huff === i);
-    if (huff) { reset(); api.play({ huff: i }); return; }
 
     if (sel !== null) {
       const cand = candidates(all);
@@ -105,11 +102,10 @@ export function mount(root, api) {
     const cand = sel !== null ? candidates(all) : [];
     const nextSteps = new Set(cand.map(m => m.steps[partial.length]));
     const finals = new Set(cand.map(m => m.steps[m.steps.length - 1]));
-    const movable = new Set(all.filter(m => 'from' in m).map(m => m.from));
-    const huffs = new Set(all.filter(m => 'huff' in m).map(m => m.huff));
-    const mustCapture = all.some(m => m.caps && m.caps.length) && st.rules.capture === 'pflicht';
+    const movable = new Set(all.map(m => m.from));
+    const mustCapture = all.some(m => m.caps.length) && st.rules.mustCapture;
     const last = st.last;
-    const lastSqs = new Set(last && !('huff' in last) ? [last.from, ...last.steps] : []);
+    const lastSqs = new Set(last ? [last.from, ...last.steps] : []);
     const lastCaps = new Set(last && last.caps ? last.caps : []);
     const selCaps = new Set(cand.filter(m => partial.length).flatMap(m => m.caps.slice(0, partial.length)));
 
@@ -130,8 +126,7 @@ export function mount(root, api) {
       b.classList.toggle('ghost', i === pos && partial.length > 0);
       b.classList.toggle('target', nextSteps.has(i));
       b.classList.toggle('final', finals.has(i) && !nextSteps.has(i));
-      b.classList.toggle('can', sel === null && movable.has(i) && (mustCapture || huffs.size > 0));
-      b.classList.toggle('huff', huffs.has(i));
+      b.classList.toggle('can', sel === null && movable.has(i) && mustCapture);
       b.classList.toggle('last', lastSqs.has(i));
       b.classList.toggle('lastcap', lastCaps.has(i) && !v);
       b.classList.toggle('doomed', selCaps.has(i));
@@ -151,12 +146,10 @@ export function mount(root, api) {
 
     let h = '';
     if (api.canPlay()) {
-      if (huffs.size) h = 'Pusten erlaubt: tippe den markierten Stein an, um ihn wegzunehmen. Oder zieh einfach.';
-      else if (sel !== null && partial.length) h = 'Weiter schlagen: tippe das nächste Landefeld an.';
+      if (sel !== null && partial.length) h = 'Weiter schlagen: tippe das nächste Landefeld an.';
       else if (mustCapture) h = 'Schlagpflicht: einer der markierten Steine muss schlagen.';
     } else if (s.over && s.reason === 'blockiert') h = 'Keine Züge mehr möglich.';
     else if (s.over && s.reason === 'remis') h = 'Zu lange nur Damenzüge ohne Schlagen.';
-    if (last && 'huff' in last && !h) h = `${SIDE[last.player]} hat einen Stein weggepustet.`;
     hint.textContent = h;
   }
 
