@@ -1,4 +1,4 @@
-# Stand Reisespiel (13.12.2026, v0.01)
+# Stand Reisespiel (15.12.2026, v0.02)
 
 ## Entschieden
 - Hosting: GitHub Pages per Actions (wie bei Schachcomputer und Filmster), veröffentlicht wird `dist/web/` bei jedem Push auf main: https://agarthen-hash.github.io/Reisespiele/
@@ -23,9 +23,17 @@
 - 40 Node-Tests (`node --test`), dazu im Browser getestet: iPhone-13-Ansicht und Desktop, Profil anlegen/ändern/umbenennen/löschen, Neuladen, Export/Import, Rückgängig, Weiterspielen, Offline über Service Worker.
 - README.md, docs/RULES.md (mit Tic-Tac-Toe), STAND.md im Repo.
 
+## Vorhanden (v0.02)
+- Dame: 8×8 und 10×10, Optionen Rückwärtsschlagen, fliegende Dame, Schlagen Pflicht/Pusten/Freiwillig, Mehrheitsschlag, Grundlinie beim Schlagen (durch/weiter/stopp), Remis nach Damenzügen, wer fängt an.
+- Presets Offiziell, International 10 × 10, Einfach (für Kinder). Seiten heißen Blau/Rosa (Blau = Weiß).
+- KI: Alpha-Beta mit Schlag-Verlängerung; leicht (2 Halbzüge, Streuung), mittel (4), schwer (iterative Vertiefung, Knotenbudget statt Zeit, ca. 0,1 bis 0,4 s je Zug am PC).
+- Bedienung: Stein antippen, Ziel antippen; bei Mehrfachschlag reicht das Endfeld, sonst Landung für Landung. Brett dreht sich, wenn man allein als Rosa spielt.
+- 23 Node-Tests für Dame, im Browser getestet (iPhone-13-Ansicht und Desktop, 10×10, Seite Rosa).
+
 ## Offen
 - Regeln von 11er raus bei Adrians Familie erfragen (Kartenblatt, Ablauf, Wertung).
-- [klären]-Punkte in RULES.md bei Dame und Mensch ärgere dich nicht.
+- Dame: Preset "Hausregeln" nach Adrians Antwort (fliegende Dame? Pusten? rückwärts schlagen?).
+- [klären]-Punkte in RULES.md bei Mensch ärgere dich nicht.
 - Familien-Uno-Regeln als eigene Presets erfassen.
 - Schachcomputer-Datei ins Projekt legen.
 - Restliche 3 Spiele auswählen.
@@ -33,7 +41,7 @@
 - Auf echtem iPhone noch nicht getestet.
 
 ## Nächster Schritt
-Dame: zuerst die [klären]-Punkte in RULES.md abstimmen (`menCaptureBackward`), dann Engine plus Node-Tests, dann KI, dann UI.
+Dame-Hausregeln eintragen, dann Mühle (Regeln klären, Engine, Tests, KI, UI).
 
 ## Gescheiterte Ansätze
 Keine bisher.

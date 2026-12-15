@@ -2,7 +2,7 @@
 // Legt beim Installieren alle Dateien in den Cache und liefert sie danach
 // zuerst aus dem Cache. Neue Version = neuer Cache-Name (setzt tools/build.js).
 
-const CACHE = 'reisespiel-v0.01';
+const CACHE = 'reisespiel-v0.02';
 const FILES = [
   './',
   './index.html',
